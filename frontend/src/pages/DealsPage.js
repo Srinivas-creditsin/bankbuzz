@@ -216,18 +216,13 @@ const DealOfDayCard = ({ card }) => {
         </div>
         
         <div className="hidden md:block">
-          <div className="relative">
-            <div className="absolute inset-0 bg-gradient-to-br from-emerald-400 to-blue-500 rounded-xl transform rotate-6"></div>
-            <div className="relative bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-6 text-white shadow-2xl">
-              <div className="mb-4">
-                <p className="text-sm opacity-75">CREDIT CARD</p>
-                <p className="text-2xl font-bold">{card.name}</p>
-              </div>
-              <div className="mb-8">
-                <div className="w-12 h-8 bg-yellow-400 rounded"></div>
-              </div>
-              <p className="text-sm opacity-75">{card.bank}</p>
-            </div>
+          <div className="relative group">
+            <div className="absolute inset-0 bg-gradient-to-br from-emerald-400 to-blue-500 rounded-xl transform rotate-3 group-hover:rotate-6 transition-transform"></div>
+            <img 
+              src={card.image_url}
+              alt={card.name}
+              className="relative rounded-xl shadow-2xl w-full h-64 object-cover"
+            />
           </div>
         </div>
       </div>
