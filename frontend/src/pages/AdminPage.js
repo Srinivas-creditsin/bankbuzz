@@ -191,6 +191,15 @@ const AdminPage = () => {
             Credit Cards
           </button>
           <button
+            onClick={() => setActiveTab('applications')}
+            className={`px-6 py-2 rounded-full font-medium transition-colors ${
+              activeTab === 'applications' ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'
+            }`}
+            data-testid="applications-tab"
+          >
+            Applications
+          </button>
+          <button
             onClick={() => setActiveTab('articles')}
             className={`px-6 py-2 rounded-full font-medium transition-colors ${
               activeTab === 'articles' ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'
