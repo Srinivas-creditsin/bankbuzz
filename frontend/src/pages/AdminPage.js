@@ -18,6 +18,8 @@ const AdminPage = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [showCardForm, setShowCardForm] = useState(false);
   const [editingCard, setEditingCard] = useState(null);
+  const [showArticleForm, setShowArticleForm] = useState(false);
+  const [editingArticle, setEditingArticle] = useState(null);
   const [cardFormData, setCardFormData] = useState({
     name: '',
     bank: '',
@@ -35,6 +37,16 @@ const AdminPage = () => {
     apply_url: '',
     image_url: '',
     is_featured: false
+  });
+  const [articleFormData, setArticleFormData] = useState({
+    title: '',
+    slug: '',
+    excerpt: '',
+    content: '',
+    category: 'Guide',
+    image_url: '',
+    author: 'BankBuzz Team',
+    read_time: 5
   });
 
   useEffect(() => {
