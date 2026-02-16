@@ -471,24 +471,24 @@ const NewsletterForm = () => {
     <form onSubmit={handleSubmit} className="max-w-md mx-auto">
       <div className="flex gap-2">
         <input
-          type=\"email\"
+          type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder=\"Enter your email\"
+          placeholder="Enter your email"
           required
-          className=\"flex-1 px-6 py-3 rounded-full text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500\"
-          data-testid=\"newsletter-email-input\"
+          className="flex-1 px-6 py-3 rounded-full text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          data-testid="newsletter-email-input"
         />
         <button
-          type=\"submit\"
+          type="submit"
           disabled={loading}
-          className=\"bg-emerald-500 hover:bg-emerald-600 text-white rounded-full px-8 py-3 font-semibold transition-all disabled:opacity-50\"
-          data-testid=\"newsletter-subscribe-btn\"
+          className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-full px-8 py-3 font-semibold transition-all disabled:opacity-50"
+          data-testid="newsletter-subscribe-btn"
         >
           {loading ? 'Subscribing...' : 'Subscribe'}
         </button>
       </div>
-      <p className=\"text-xs text-slate-400 mt-3\">
+      <p className="text-xs text-slate-400 mt-3">
         No spam. Unsubscribe anytime. We respect your privacy.
       </p>
     </form>
