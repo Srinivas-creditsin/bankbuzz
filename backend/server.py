@@ -471,6 +471,29 @@ async def get_admin_stats(admin: dict = Depends(get_admin_user)):
         "total_articles": total_articles
     }
 
+# ==================== NEWSLETTER ====================
+
+class NewsletterSubscribe(BaseModel):
+    email: EmailStr
+    name: Optional[str] = None
+
+@api_router.post("/newsletter/subscribe")
+async def subscribe_newsletter(data: NewsletterSubscribe):
+    existing = await db.newsletter.find_one({"email": data.email})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already subscribed")
+    
+    import uuid
+    from datetime import datetime, timezone
+    await db.newsletter.insert_one({
+        "id": str(uuid.uuid4()),
+        "email": data.email,
+        "name": data.name,
+        "subscribed_at": datetime.now(timezone.utc).isoformat(),
+        "active": True
+    })
+    return {"message": "Successfully subscribed to newsletter"}
+
 # Include router
 app.include_router(api_router)
 
