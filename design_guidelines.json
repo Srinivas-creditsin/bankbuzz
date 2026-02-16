@@ -1,0 +1,164 @@
+{
+  "design_system": {
+    "identity": {
+      "name": "BankBuzz.in",
+      "persona": "E1 - The Anti-AI Designer",
+      "tone": "Professional, Trustworthy, Clear, 'Smart Money'",
+      "target_audience": "Indian consumers (25-45), financially savvy & beginners"
+    },
+    "theme": {
+      "mode": "light",
+      "strategy": "Trust & Clarity (Archetype 4: Swiss & High-Contrast)",
+      "description": "A clean, high-density interface that prioritizes data readability. Uses deep navy for authority and emerald green for growth/money cues."
+    },
+    "colors": {
+      "primary": {
+        "name": "Slate 900",
+        "hex": "#0F172A",
+        "usage": "Headings, Primary Buttons, Footer Background"
+      },
+      "secondary": {
+        "name": "Emerald 500",
+        "hex": "#10B981",
+        "usage": "Success states, 'Apply Now' buttons, Financial growth indicators"
+      },
+      "accent": {
+        "name": "Blue 600",
+        "hex": "#2563EB",
+        "usage": "Links, Active states, Highlights"
+      },
+      "background": {
+        "default": "#F8FAFC",
+        "paper": "#FFFFFF",
+        "subtle": "#F1F5F9"
+      },
+      "text": {
+        "primary": "#0F172A",
+        "secondary": "#475569",
+        "muted": "#94A3B8"
+      },
+      "border": {
+        "default": "#E2E8F0",
+        "active": "#CBD5E1"
+      }
+    },
+    "typography": {
+      "headings": {
+        "font_family": "Manrope, sans-serif",
+        "weights": ["600", "700", "800"],
+        "tracking": "-0.02em",
+        "usage": "All section titles, hero text, card titles"
+      },
+      "body": {
+        "font_family": "Inter, sans-serif",
+        "weights": ["400", "500"],
+        "usage": "Paragraphs, table data, labels"
+      },
+      "mono": {
+        "font_family": "JetBrains Mono, monospace",
+        "usage": "Card numbers, financial codes"
+      }
+    },
+    "spacing": {
+      "scale": "Generous (2x standard)",
+      "container_padding": "p-6 md:p-12",
+      "section_gap": "gap-12 md:gap-24",
+      "element_gap": "gap-4 md:gap-6"
+    },
+    "radius": {
+      "default": "0.5rem",
+      "card": "0.75rem",
+      "button": "9999px"
+    },
+    "shadows": {
+      "card": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+      "card_hover": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+      "dropdown": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-slate-900 text-white hover:bg-slate-800 rounded-full px-8 py-3 font-semibold transition-all shadow-lg hover:shadow-xl",
+      "secondary": "bg-emerald-500 text-white hover:bg-emerald-600 rounded-full px-6 py-2 font-medium transition-all",
+      "outline": "border-2 border-slate-200 text-slate-700 hover:border-slate-900 hover:text-slate-900 rounded-full px-6 py-2 font-medium transition-all"
+    },
+    "cards": {
+      "feature": "bg-white rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-all p-6 hover:-translate-y-1",
+      "credit_card_preview": "aspect-[1.586] rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 text-white p-6 shadow-xl relative overflow-hidden",
+      "comparison_row": "bg-white border-b border-slate-100 hover:bg-slate-50 transition-colors"
+    },
+    "inputs": {
+      "default": "h-12 rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all bg-white"
+    },
+    "badges": {
+      "success": "bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
+      "warning": "bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
+      "neutral": "bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"
+    }
+  },
+  "layout_strategies": {
+    "bento_grid": {
+      "description": "Use for feature showcases. Mix 2x2, 1x2, and 2x1 blocks.",
+      "classes": "grid grid-cols-1 md:grid-cols-3 gap-6"
+    },
+    "comparison_table": {
+      "description": "Sticky header for card names. Clear checkmarks/crosses. Zebra striping for rows.",
+      "classes": "w-full text-left border-collapse"
+    }
+  },
+  "assets": {
+    "images": {
+      "hero_card": {
+        "url": "https://images.unsplash.com/photo-1537724326059-2ea20251b9c8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwxfHxwcmVtaXVtJTIwYmxhY2slMjBjcmVkaXQlMjBjYXJkJTIwM2QlMjByZW5kZXIlMjBmbG9hdGluZ3xlbnwwfHx8fDE3NzEyNjQzMDN8MA&ixlib=rb-4.1.0&q=85",
+        "alt": "Premium Black Credit Card Floating",
+        "usage": "Hero section main visual"
+      },
+      "rewards_gold": {
+        "url": "https://images.unsplash.com/photo-1643823062948-32438ef15142?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTN8MHwxfHNlYXJjaHwxfHwzZCUyMHJ1cGVlJTIwY29pbiUyMGdvbGQlMjBzdGFja3xlbnwwfHx8fDE3NzEyNjQzMTZ8MA&ixlib=rb-4.1.0&q=85",
+        "alt": "Gold Coins Stack",
+        "usage": "Rewards and Cashback section"
+      },
+      "travel_beach": {
+        "url": "https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHw0fHx0cmF2ZWwlMjB2YWNhdGlvbiUyMGJlYWNofGVufDB8fHx8MTc3MTI2NDM0Mnww&ixlib=rb-4.1.0&q=85",
+        "alt": "Luxury Beach Vacation",
+        "usage": "Travel Benefits section"
+      },
+      "shopping_happy": {
+        "url": "https://images.unsplash.com/photo-1758274251700-3ff5df155821?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwxfHxzaG9wcGluZyUyMGJhZ3MlMjBoYXBweXxlbnwwfHx8fDE3NzEyNjQzNjB8MA&ixlib=rb-4.1.0&q=85",
+        "alt": "Happy Shopper with Bags",
+        "usage": "Shopping Benefits section"
+      },
+      "business_meeting": {
+        "url": "https://images.unsplash.com/photo-1606836591695-4d58a73eba1e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTN8MHwxfHNlYXJjaHwxfHxidXNpbmVzcyUyMG1lZXRpbmclMjBvZmZpY2V8ZW58MHx8fHwxNzcxMjY0MzY3fDA&ixlib=rb-4.1.0&q=85",
+        "alt": "Business Meeting",
+        "usage": "Corporate Cards section"
+      },
+      "payment_terminal": {
+        "url": "https://images.unsplash.com/photo-1706827183359-6b015aaad56c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NjZ8MHwxfHNlYXJjaHwxfHxjcmVkaXQlMjBjYXJkJTIwcGF5bWVudCUyMHRlcm1pbmFsfGVufDB8fHx8MTc3MTI2NDM3MHww&ixlib=rb-4.1.0&q=85",
+        "alt": "POS Payment Terminal",
+        "usage": "Merchant/Payment section"
+      }
+    },
+    "icons": {
+      "library": "lucide-react",
+      "style": "Stroke width 1.5px, rounded caps"
+    }
+  },
+  "universal_guidelines": {
+    "do_not": [
+      "Use generic gradients (e.g., simple blue-to-purple)",
+      "Center align long text blocks",
+      "Use 'Inter' for headings",
+      "Use default Shadcn styling without customization",
+      "Use transparent backgrounds on dropdowns/overlays"
+    ],
+    "must_do": [
+      "Use 'Manrope' for all headings",
+      "Add 'data-testid' to all interactive elements",
+      "Ensure 4.5:1 contrast ratio for text",
+      "Use 'sonner' for toasts",
+      "Use 'lucide-react' for icons"
+    ]
+  },
+  "instructions_to_main_agent": "Implement the design using the specified color palette and typography. Focus on the 'Comparison Table' and 'Card Preview' components as they are central to the user experience. Use the provided image URLs for the respective sections. Ensure the 'Apply Now' buttons are prominent and use the secondary color (Emerald)."
+}
