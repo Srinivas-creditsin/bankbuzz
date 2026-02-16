@@ -1,15 +1,17 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+import bcrypt
+import jwt
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +21,454 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
+# JWT Configuration
+JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
+JWT_ALGORITHM = 'HS256'
+JWT_EXPIRATION_HOURS = 24 * 7  # 7 days
+
+# Create the main app
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+security = HTTPBearer()
 
+# ==================== MODELS ====================
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    email: EmailStr
+    name: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    is_admin: bool = False
+    favorites: List[str] = Field(default_factory=list)
+    email_notifications: bool = True
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class UserCreate(BaseModel):
+    email: EmailStr
+    name: str
+    password: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+class CreditCard(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    bank: str
+    card_type: str  # Travel, Cashback, Rewards, Premium, Business
+    annual_fee: int
+    joining_fee: int
+    interest_rate: float
+    credit_score_required: int
+    rewards_type: str
+    rewards_rate: str
+    welcome_bonus: str
+    benefits: List[str]
+    features: List[str]
+    eligibility: List[str]
+    apply_url: str
+    image_url: str
+    rating: float = 0.0
+    review_count: int = 0
+    is_featured: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CreditCardCreate(BaseModel):
+    name: str
+    bank: str
+    card_type: str
+    annual_fee: int
+    joining_fee: int
+    interest_rate: float
+    credit_score_required: int
+    rewards_type: str
+    rewards_rate: str
+    welcome_bonus: str
+    benefits: List[str]
+    features: List[str]
+    eligibility: List[str]
+    apply_url: str
+    image_url: str
+    is_featured: bool = False
+
+class Review(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    card_id: str
+    user_id: str
+    user_name: str
+    rating: int  # 1-5
+    title: str
+    comment: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ReviewCreate(BaseModel):
+    card_id: str
+    rating: int
+    title: str
+    comment: str
+
+class Article(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    slug: str
+    excerpt: str
+    content: str
+    category: str
+    image_url: str
+    author: str
+    read_time: int  # in minutes
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ArticleCreate(BaseModel):
+    title: str
+    slug: str
+    excerpt: str
+    content: str
+    category: str
+    image_url: str
+    author: str
+    read_time: int
+
+class Comparison(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    card_ids: List[str]
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# ==================== AUTH HELPERS ====================
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+
+def create_token(user_id: str, email: str, is_admin: bool = False) -> str:
+    payload = {
+        'user_id': user_id,
+        'email': email,
+        'is_admin': is_admin,
+        'exp': datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        return payload
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token has expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+async def get_admin_user(current_user: dict = Depends(get_current_user)):
+    if not current_user.get('is_admin'):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return current_user
+
+# ==================== AUTH ROUTES ====================
+
+@api_router.post("/auth/register")
+async def register(user_data: UserCreate):
+    existing_user = await db.users.find_one({"email": user_data.email}, {"_id": 0})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    user = User(
+        email=user_data.email,
+        name=user_data.name
+    )
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    user_dict = user.model_dump()
+    user_dict['password'] = hash_password(user_data.password)
+    user_dict['created_at'] = user_dict['created_at'].isoformat()
+    
+    await db.users.insert_one(user_dict)
+    
+    token = create_token(user.id, user.email, user.is_admin)
+    return {"token": token, "user": user.model_dump()}
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.post("/auth/login")
+async def login(credentials: UserLogin):
+    user_doc = await db.users.find_one({"email": credentials.email}, {"_id": 0})
+    if not user_doc:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    if not verify_password(credentials.password, user_doc['password']):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
     
-    return status_checks
+    token = create_token(user_doc['id'], user_doc['email'], user_doc.get('is_admin', False))
+    
+    user_doc.pop('password', None)
+    if isinstance(user_doc.get('created_at'), str):
+        user_doc['created_at'] = datetime.fromisoformat(user_doc['created_at'])
+    
+    return {"token": token, "user": user_doc}
 
-# Include the router in the main app
+@api_router.get("/auth/me")
+async def get_me(current_user: dict = Depends(get_current_user)):
+    user_doc = await db.users.find_one({"id": current_user['user_id']}, {"_id": 0, "password": 0})
+    if not user_doc:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    if isinstance(user_doc.get('created_at'), str):
+        user_doc['created_at'] = datetime.fromisoformat(user_doc['created_at'])
+    
+    return user_doc
+
+# ==================== CREDIT CARD ROUTES ====================
+
+@api_router.get("/cards", response_model=List[CreditCard])
+async def get_cards(
+    bank: Optional[str] = None,
+    card_type: Optional[str] = None,
+    min_rating: Optional[float] = None,
+    max_annual_fee: Optional[int] = None,
+    is_featured: Optional[bool] = None
+):
+    query = {}
+    if bank:
+        query['bank'] = bank
+    if card_type:
+        query['card_type'] = card_type
+    if min_rating:
+        query['rating'] = {"$gte": min_rating}
+    if max_annual_fee is not None:
+        query['annual_fee'] = {"$lte": max_annual_fee}
+    if is_featured is not None:
+        query['is_featured'] = is_featured
+    
+    cards = await db.credit_cards.find(query, {"_id": 0}).to_list(1000)
+    
+    for card in cards:
+        if isinstance(card.get('created_at'), str):
+            card['created_at'] = datetime.fromisoformat(card['created_at'])
+    
+    return cards
+
+@api_router.get("/cards/{card_id}", response_model=CreditCard)
+async def get_card(card_id: str):
+    card = await db.credit_cards.find_one({"id": card_id}, {"_id": 0})
+    if not card:
+        raise HTTPException(status_code=404, detail="Card not found")
+    
+    if isinstance(card.get('created_at'), str):
+        card['created_at'] = datetime.fromisoformat(card['created_at'])
+    
+    return card
+
+@api_router.post("/cards", response_model=CreditCard)
+async def create_card(card_data: CreditCardCreate, admin: dict = Depends(get_admin_user)):
+    card = CreditCard(**card_data.model_dump())
+    card_dict = card.model_dump()
+    card_dict['created_at'] = card_dict['created_at'].isoformat()
+    
+    await db.credit_cards.insert_one(card_dict)
+    return card
+
+@api_router.put("/cards/{card_id}", response_model=CreditCard)
+async def update_card(card_id: str, card_data: CreditCardCreate, admin: dict = Depends(get_admin_user)):
+    existing_card = await db.credit_cards.find_one({"id": card_id}, {"_id": 0})
+    if not existing_card:
+        raise HTTPException(status_code=404, detail="Card not found")
+    
+    update_data = card_data.model_dump()
+    await db.credit_cards.update_one({"id": card_id}, {"$set": update_data})
+    
+    updated_card = await db.credit_cards.find_one({"id": card_id}, {"_id": 0})
+    if isinstance(updated_card.get('created_at'), str):
+        updated_card['created_at'] = datetime.fromisoformat(updated_card['created_at'])
+    
+    return updated_card
+
+@api_router.delete("/cards/{card_id}")
+async def delete_card(card_id: str, admin: dict = Depends(get_admin_user)):
+    result = await db.credit_cards.delete_one({"id": card_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Card not found")
+    return {"message": "Card deleted successfully"}
+
+# ==================== REVIEW ROUTES ====================
+
+@api_router.get("/reviews/{card_id}", response_model=List[Review])
+async def get_card_reviews(card_id: str):
+    reviews = await db.reviews.find({"card_id": card_id}, {"_id": 0}).to_list(1000)
+    
+    for review in reviews:
+        if isinstance(review.get('created_at'), str):
+            review['created_at'] = datetime.fromisoformat(review['created_at'])
+    
+    return reviews
+
+@api_router.post("/reviews", response_model=Review)
+async def create_review(review_data: ReviewCreate, current_user: dict = Depends(get_current_user)):
+    user_doc = await db.users.find_one({"id": current_user['user_id']}, {"_id": 0})
+    
+    review = Review(
+        card_id=review_data.card_id,
+        user_id=current_user['user_id'],
+        user_name=user_doc['name'],
+        rating=review_data.rating,
+        title=review_data.title,
+        comment=review_data.comment
+    )
+    
+    review_dict = review.model_dump()
+    review_dict['created_at'] = review_dict['created_at'].isoformat()
+    
+    await db.reviews.insert_one(review_dict)
+    
+    # Update card rating
+    reviews = await db.reviews.find({"card_id": review_data.card_id}, {"_id": 0}).to_list(1000)
+    avg_rating = sum(r['rating'] for r in reviews) / len(reviews)
+    await db.credit_cards.update_one(
+        {"id": review_data.card_id},
+        {"$set": {"rating": round(avg_rating, 1), "review_count": len(reviews)}}
+    )
+    
+    return review
+
+# ==================== FAVORITES ====================
+
+@api_router.post("/favorites/{card_id}")
+async def add_favorite(card_id: str, current_user: dict = Depends(get_current_user)):
+    await db.users.update_one(
+        {"id": current_user['user_id']},
+        {"$addToSet": {"favorites": card_id}}
+    )
+    return {"message": "Added to favorites"}
+
+@api_router.delete("/favorites/{card_id}")
+async def remove_favorite(card_id: str, current_user: dict = Depends(get_current_user)):
+    await db.users.update_one(
+        {"id": current_user['user_id']},
+        {"$pull": {"favorites": card_id}}
+    )
+    return {"message": "Removed from favorites"}
+
+@api_router.get("/favorites", response_model=List[CreditCard])
+async def get_favorites(current_user: dict = Depends(get_current_user)):
+    user_doc = await db.users.find_one({"id": current_user['user_id']}, {"_id": 0})
+    favorites = user_doc.get('favorites', [])
+    
+    if not favorites:
+        return []
+    
+    cards = await db.credit_cards.find({"id": {"$in": favorites}}, {"_id": 0}).to_list(1000)
+    
+    for card in cards:
+        if isinstance(card.get('created_at'), str):
+            card['created_at'] = datetime.fromisoformat(card['created_at'])
+    
+    return cards
+
+# ==================== COMPARISONS ====================
+
+@api_router.post("/comparisons")
+async def save_comparison(card_ids: List[str], current_user: dict = Depends(get_current_user)):
+    comparison = Comparison(user_id=current_user['user_id'], card_ids=card_ids)
+    comparison_dict = comparison.model_dump()
+    comparison_dict['created_at'] = comparison_dict['created_at'].isoformat()
+    
+    await db.comparisons.insert_one(comparison_dict)
+    return comparison
+
+@api_router.get("/comparisons")
+async def get_comparisons(current_user: dict = Depends(get_current_user)):
+    comparisons = await db.comparisons.find({"user_id": current_user['user_id']}, {"_id": 0}).to_list(100)
+    
+    for comp in comparisons:
+        if isinstance(comp.get('created_at'), str):
+            comp['created_at'] = datetime.fromisoformat(comp['created_at'])
+    
+    return comparisons
+
+# ==================== ARTICLES ====================
+
+@api_router.get("/articles", response_model=List[Article])
+async def get_articles(category: Optional[str] = None):
+    query = {}
+    if category:
+        query['category'] = category
+    
+    articles = await db.articles.find(query, {"_id": 0}).to_list(1000)
+    
+    for article in articles:
+        if isinstance(article.get('created_at'), str):
+            article['created_at'] = datetime.fromisoformat(article['created_at'])
+    
+    return articles
+
+@api_router.get("/articles/{slug}", response_model=Article)
+async def get_article(slug: str):
+    article = await db.articles.find_one({"slug": slug}, {"_id": 0})
+    if not article:
+        raise HTTPException(status_code=404, detail="Article not found")
+    
+    if isinstance(article.get('created_at'), str):
+        article['created_at'] = datetime.fromisoformat(article['created_at'])
+    
+    return article
+
+@api_router.post("/articles", response_model=Article)
+async def create_article(article_data: ArticleCreate, admin: dict = Depends(get_admin_user)):
+    article = Article(**article_data.model_dump())
+    article_dict = article.model_dump()
+    article_dict['created_at'] = article_dict['created_at'].isoformat()
+    
+    await db.articles.insert_one(article_dict)
+    return article
+
+@api_router.put("/articles/{article_id}")
+async def update_article(article_id: str, article_data: ArticleCreate, admin: dict = Depends(get_admin_user)):
+    result = await db.articles.update_one(
+        {"id": article_id},
+        {"$set": article_data.model_dump()}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Article not found")
+    return {"message": "Article updated successfully"}
+
+@api_router.delete("/articles/{article_id}")
+async def delete_article(article_id: str, admin: dict = Depends(get_admin_user)):
+    result = await db.articles.delete_one({"id": article_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Article not found")
+    return {"message": "Article deleted successfully"}
+
+# ==================== USER SETTINGS ====================
+
+@api_router.put("/user/notifications")
+async def update_notifications(email_notifications: bool, current_user: dict = Depends(get_current_user)):
+    await db.users.update_one(
+        {"id": current_user['user_id']},
+        {"$set": {"email_notifications": email_notifications}}
+    )
+    return {"message": "Notification preferences updated"}
+
+# ==================== ADMIN STATS ====================
+
+@api_router.get("/admin/stats")
+async def get_admin_stats(admin: dict = Depends(get_admin_user)):
+    total_cards = await db.credit_cards.count_documents({})
+    total_users = await db.users.count_documents({})
+    total_reviews = await db.reviews.count_documents({})
+    total_articles = await db.articles.count_documents({})
+    
+    return {
+        "total_cards": total_cards,
+        "total_users": total_users,
+        "total_reviews": total_reviews,
+        "total_articles": total_articles
+    }
+
+# Include router
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +479,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
