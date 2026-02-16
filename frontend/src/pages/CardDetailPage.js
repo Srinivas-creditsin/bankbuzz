@@ -165,13 +165,29 @@ const CardDetailPage = () => {
               href={card.apply_url}
               target="_blank"
               rel="noopener noreferrer"
+              className="btn-outline inline-flex items-center gap-2 mr-3"
+              data-testid="apply-external-btn"
+            >
+              Bank Website <ExternalLink className="h-5 w-5" />
+            </a>
+            <button
+              onClick={() => setShowApplicationModal(true)}
               className="btn-secondary inline-flex items-center gap-2"
               data-testid="apply-now-btn"
             >
-              Apply Now <ExternalLink className="h-5 w-5" />
-            </a>
+              Apply Now via BankBuzz
+            </button>
           </div>
         </div>
+
+      {/* Application Modal */}
+      {card && (
+        <ApplicationFormModal 
+          card={card}
+          isOpen={showApplicationModal}
+          onClose={() => setShowApplicationModal(false)}
+        />
+      )}
 
         <div className="grid md:grid-cols-2 gap-6 mb-6">
           <div className="bg-white rounded-xl shadow-sm p-6" data-testid="rewards-section">
