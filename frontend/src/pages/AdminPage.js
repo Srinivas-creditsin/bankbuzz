@@ -648,7 +648,12 @@ const AdminPage = () => {
                                   toast.error('Failed to update status');
                                 }
                               }}
-                              className={`px-3 py-1 rounded-full text-sm font-semibold border ${\n                                app.status === 'Approved' ? 'bg-green-100 text-green-700 border-green-200' :\n                                app.status === 'Rejected' ? 'bg-red-100 text-red-700 border-red-200' :\n                                app.status === 'Under Review' ? 'bg-blue-100 text-blue-700 border-blue-200' :\n                                'bg-orange-100 text-orange-700 border-orange-200'\n                              }`}
+                              className={`px-3 py-1 rounded-full text-sm font-semibold border ${
+                                app.status === 'Approved' ? 'bg-green-100 text-green-700 border-green-200' :
+                                app.status === 'Rejected' ? 'bg-red-100 text-red-700 border-red-200' :
+                                app.status === 'Under Review' ? 'bg-blue-100 text-blue-700 border-blue-200' :
+                                'bg-orange-100 text-orange-700 border-orange-200'
+                              }`}
                               data-testid={`status-select-${app.id}`}
                             >
                               <option value="Pending">Pending</option>
