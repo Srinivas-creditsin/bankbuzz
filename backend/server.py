@@ -444,11 +444,14 @@ async def delete_article(article_id: str, admin: dict = Depends(get_admin_user))
 
 # ==================== USER SETTINGS ====================
 
+class NotificationSettings(BaseModel):
+    email_notifications: bool
+
 @api_router.put("/user/notifications")
-async def update_notifications(email_notifications: bool, current_user: dict = Depends(get_current_user)):
+async def update_notifications(settings: NotificationSettings, current_user: dict = Depends(get_current_user)):
     await db.users.update_one(
         {"id": current_user['user_id']},
-        {"$set": {"email_notifications": email_notifications}}
+        {"$set": {"email_notifications": settings.email_notifications}}
     )
     return {"message": "Notification preferences updated"}
 
