@@ -45,26 +45,28 @@ const Header = () => {
               Learn
             </Link>
             
-            {user ? (
-              <>
-                {user.is_admin && (
-                  <Link to="/admin" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-admin">
-                    Admin
+            <div className="flex items-center gap-8 ml-4">
+              {user ? (
+                <>
+                  {user.is_admin && (
+                    <Link to="/admin" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-admin">
+                      Admin
+                    </Link>
+                  )}
+                  <Link to="/dashboard" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-dashboard">
+                    <User className="h-5 w-5" />
                   </Link>
-                )}
-                <Link to="/dashboard" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-dashboard">
-                  <User className="h-5 w-5" />
+                  <button onClick={logout} className="btn-outline" data-testid="logout-btn">
+                    <LogOut className="h-4 w-4 inline mr-1" />
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <Link to="/login" className="btn-primary" data-testid="login-btn">
+                  Login
                 </Link>
-                <button onClick={logout} className="btn-outline" data-testid="logout-btn">
-                  <LogOut className="h-4 w-4 inline mr-1" />
-                  Logout
-                </button>
-              </>
-            ) : (
-              <Link to="/login" className="btn-primary" data-testid="login-btn">
-                Login
-              </Link>
-            )}
+              )}
+            </div>
           </nav>
 
           <button
