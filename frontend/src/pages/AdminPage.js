@@ -46,6 +46,7 @@ const AdminPage = () => {
     fetchStats();
     fetchCards();
     fetchArticles();
+    fetchApplications();
   }, [user, navigate]);
 
   const fetchStats = async () => {
@@ -72,6 +73,15 @@ const AdminPage = () => {
       setArticles(response.data);
     } catch (error) {
       console.error('Failed to load articles', error);
+    }
+  };
+
+  const fetchApplications = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/applications`);
+      setApplications(response.data);
+    } catch (error) {
+      console.error('Failed to load applications', error);
     }
   };
 
