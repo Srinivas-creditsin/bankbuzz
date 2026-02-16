@@ -494,6 +494,11 @@ async def subscribe_newsletter(data: NewsletterSubscribe):
     })
     return {"message": "Successfully subscribed to newsletter"}
 
+@api_router.get("/admin/newsletter")
+async def get_newsletter_subscribers(admin: dict = Depends(get_admin_user)):
+    subscribers = await db.newsletter.find({"active": True}, {"_id": 0}).to_list(10000)
+    return subscribers
+
 # ==================== CARD APPLICATIONS ====================
 
 class CardApplication(BaseModel):
