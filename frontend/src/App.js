@@ -42,6 +42,13 @@ const Header = () => {
             <Link to="/cards" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-cards">
               Credit Cards
             </Link>
+            <Link to="/deals" className="text-slate-600 hover:text-slate-900 font-medium transition-colors flex items-center gap-1" data-testid="nav-deals">
+              <Flame className="h-4 w-4 text-orange-500" />
+              Hot Deals
+            </Link>
+            <Link to="/bank-offers" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-bank-offers">
+              Bank Offers
+            </Link>
             <Link to="/compare" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-compare">
               Compare
             </Link>
@@ -52,6 +59,9 @@ const Header = () => {
             <div className="flex items-center gap-8 ml-4">
               {user ? (
                 <>
+                  <Link to="/tracker" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-tracker">
+                    <ListChecks className="h-5 w-5" />
+                  </Link>
                   {user.is_admin && (
                     <Link to="/admin" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-admin">
                       Admin
