@@ -610,6 +610,7 @@ export default function App() {
             <Route path="/deals" element={<DealsPage />} />
             <Route path="/bank-offers" element={<BankOffersPage />} />
             <Route path="/compare" element={<ComparePage />} />
+            <Route path="/find-card" element={<CardRecommendationWizard />} />
             <Route path="/articles" element={<ArticlesPage />} />
             <Route path="/articles/:slug" element={<ArticleDetailPage />} />
             <Route path="/login" element={<LoginPage />} />
