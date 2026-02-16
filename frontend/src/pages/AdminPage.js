@@ -783,24 +783,259 @@ const AdminPage = () => {
 
         {activeTab === 'articles' && (
           <div data-testid="articles-section">
-            <div className="bg-white rounded-xl shadow-sm p-6">
-              <h3 className="text-xl font-bold mb-4">Articles</h3>
-              <div className="space-y-4">
-                {articles.map(article => (
-                  <div
-                    key={article.id}
-                    className="border border-slate-200 rounded-lg p-4"
-                    data-testid={`article-row-${article.id}`}
-                  >
-                    <h4 className="font-semibold text-lg mb-1">{article.title}</h4>
-                    <p className="text-sm text-slate-600 mb-2">{article.excerpt}</p>
-                    <div className="flex items-center gap-4 text-sm text-slate-500">
-                      <span>{article.category}</span>
-                      <span>{article.read_time} min read</span>
-                      <span>{article.author}</span>
+            <div className="mb-6">
+              <button
+                onClick={() => {
+                  resetArticleForm();
+                  setEditingArticle(null);
+                  setShowArticleForm(true);
+                }}
+                className="btn-primary flex items-center gap-2"
+                data-testid="add-article-btn"
+              >
+                <Plus className="h-5 w-5" />
+                Add New Article
+              </button>
+            </div>
+
+            {showArticleForm && (
+              <div className="bg-white rounded-xl shadow-sm p-6 mb-6" data-testid="article-form">
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="text-xl font-bold">
+                    {editingArticle ? 'Edit Article' : 'Add New Article'}
+                  </h3>
+                  <button onClick={() => setShowArticleForm(false)}>
+                    <X className="h-6 w-6" />
+                  </button>
+                </div>
+
+                <form onSubmit={handleSubmitArticle} className="space-y-4">
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">Title *</label>
+                      <input
+                        type="text"
+                        value={articleFormData.title}
+                        onChange={(e) => {
+                          setArticleFormData({ 
+                            ...articleFormData, 
+                            title: e.target.value,
+                            slug: e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '')
+                          });
+                        }}
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg"
+                        required
+                        data-testid="article-title-input"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">Slug (URL)</label>
+                      <input
+                        type="text"
+                        value={articleFormData.slug}
+                        onChange={(e) => setArticleFormData({ ...articleFormData, slug: e.target.value })}
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg bg-slate-50"
+                        readOnly
+                        data-testid="article-slug-input"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">Category *</label>
+                      <select
+                        value={articleFormData.category}
+                        onChange={(e) => setArticleFormData({ ...articleFormData, category: e.target.value })}
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg"
+                        data-testid="article-category-select"
+                      >
+                        <option value="Guide">Guide</option>
+                        <option value="Rewards">Rewards</option>
+                        <option value="Travel">Travel</option>
+                        <option value="News">News</option>
+                        <option value="Tips">Tips</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">Author *</label>
+                      <input
+                        type="text"
+                        value={articleFormData.author}
+                        onChange={(e) => setArticleFormData({ ...articleFormData, author: e.target.value })}
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg"
+                        required
+                        data-testid="article-author-input"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">Read Time (minutes) *</label>
+                      <input
+                        type="number"
+                        value={articleFormData.read_time}
+                        onChange={(e) => setArticleFormData({ ...articleFormData, read_time: parseInt(e.target.value) })}
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg"
+                        required
+                        min="1"
+                        data-testid="article-read-time-input"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">Image URL *</label>
+                      <input
+                        type="url"
+                        value={articleFormData.image_url}
+                        onChange={(e) => setArticleFormData({ ...articleFormData, image_url: e.target.value })}
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg"
+                        placeholder="https://images.unsplash.com/..."
+                        required
+                        data-testid="article-image-url-input"
+                      />
                     </div>
                   </div>
-                ))}
+
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-2">Excerpt *</label>
+                    <textarea
+                      value={articleFormData.excerpt}
+                      onChange={(e) => setArticleFormData({ ...articleFormData, excerpt: e.target.value })}
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg"
+                      rows="2"
+                      placeholder="Brief summary of the article"
+                      required
+                      data-testid="article-excerpt-input"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-2">Content *</label>
+                    <textarea
+                      value={articleFormData.content}
+                      onChange={(e) => setArticleFormData({ ...articleFormData, content: e.target.value })}
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg"
+                      rows="10"
+                      placeholder="Full article content..."
+                      required
+                      data-testid="article-content-input"
+                    />
+                  </div>
+
+                  <div className="flex gap-2">
+                    <button type="submit" className="btn-primary" data-testid="save-article-btn">
+                      {editingArticle ? 'Update Article' : 'Create Article'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowArticleForm(false);
+                        setEditingArticle(null);
+                      }}
+                      className="btn-outline"
+                      data-testid="cancel-article-btn"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            <div className="bg-white rounded-xl shadow-sm p-6" data-testid="articles-list">
+              <h3 className="text-xl font-bold mb-4">Articles ({articles.length})</h3>
+              {articles.length === 0 ? (
+                <p className="text-center py-8 text-slate-600">No articles yet. Add your first article!</p>
+              ) : (
+                <div className="space-y-4">
+                  {articles.map(article => (
+                    <div
+                      key={article.id}
+                      className="border border-slate-200 rounded-lg p-4 flex items-start justify-between"
+                      data-testid={`article-row-${article.id}`}
+                    >
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-lg mb-1">{article.title}</h4>
+                        <p className="text-sm text-slate-600 mb-2">{article.excerpt}</p>
+                        <div className="flex items-center gap-4 text-sm text-slate-500">
+                          <span className="badge-neutral">{article.category}</span>
+                          <span>{article.read_time} min read</span>
+                          <span>{article.author}</span>
+                          <span>{new Date(article.created_at).toLocaleDateString()}</span>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 ml-4">
+                        <button
+                          onClick={() => handleEditArticle(article)}
+                          className="p-2 text-blue-600 hover:bg-blue-50 rounded"
+                          data-testid={`edit-article-${article.id}`}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteArticle(article.id)}
+                          className="p-2 text-red-600 hover:bg-red-50 rounded"
+                          data-testid={`delete-article-${article.id}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'newsletter' && (
+          <div data-testid="newsletter-section">
+            <div className="bg-white rounded-xl shadow-sm p-6">
+              <div className="flex justify-between items-center mb-6">
+                <div>
+                  <h3 className="text-xl font-bold">Newsletter Subscribers</h3>
+                  <p className="text-sm text-slate-600 mt-1">Export emails for bulk email campaigns</p>
+                </div>
+                <button
+                  onClick={exportNewsletterEmails}
+                  className="btn-primary"
+                  data-testid="export-emails-btn"
+                >
+                  Export Email List (CSV)
+                </button>
+              </div>
+
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                <h4 className="font-semibold text-blue-900 mb-2">📧 Bulk Email Options:</h4>
+                <ul className="text-sm text-blue-800 space-y-1">
+                  <li>• <strong>Mailchimp:</strong> Import CSV and send campaigns (Free tier: 500 contacts)</li>
+                  <li>• <strong>SendGrid:</strong> Upload contacts and create email templates (Free: 100 emails/day)</li>
+                  <li>• <strong>Gmail:</strong> Use BCC for small lists (max 100 recipients)</li>
+                  <li>• <strong>Resend:</strong> Developer-friendly email API (Free: 100 emails/day)</li>
+                </ul>
+              </div>
+
+              <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4 mb-6">
+                <h4 className="font-semibold text-emerald-900 mb-2">🚀 How to Send Bulk Emails:</h4>
+                <ol className="text-sm text-emerald-800 space-y-2 list-decimal ml-5">
+                  <li>Click "Export Email List" button above</li>
+                  <li>Download CSV file with all subscriber emails</li>
+                  <li>Go to Mailchimp/SendGrid and create account</li>
+                  <li>Import CSV file to your email platform</li>
+                  <li>Create email campaign with your content</li>
+                  <li>Send to all subscribers!</li>
+                </ol>
+              </div>
+
+              <div className="overflow-x-auto">
+                <iframe
+                  src="about:blank"
+                  id="newsletter-preview"
+                  style={{display: 'none'}}
+                />
+                <div className="text-center py-8 text-slate-600">
+                  Click "Export Email List" to download all subscriber emails as CSV file
+                </div>
               </div>
             </div>
           </div>
