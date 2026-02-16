@@ -5,7 +5,7 @@ import "@/App.css";
 import { Toaster, toast } from "sonner";
 import { 
   Star, TrendingUp, Award, CreditCard as CreditCardIcon, 
-  User, Heart, LogOut, Menu, X, Shield, ArrowRight
+  User, Heart, LogOut, Menu, X, Shield, ArrowRight, Flame, Gift, Building2, ListChecks
 } from "lucide-react";
 import { AuthProvider, useAuth } from "./AuthContext";
 import CardsPage from "./pages/CardsPage";
@@ -16,6 +16,9 @@ import { ArticlesPage, ArticleDetailPage } from "./pages/ArticlesPages";
 import DashboardPage from "./pages/DashboardPage";
 import AdminPage from "./pages/AdminPage";
 import { PrivacyPolicyPage, TermsOfServicePage, DisclaimerPage } from "./pages/LegalPages";
+import DealsPage from "./pages/DealsPage";
+import BankOffersPage from "./pages/BankOffersPage";
+import ApplicationTrackerPage from "./pages/ApplicationTrackerPage";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
