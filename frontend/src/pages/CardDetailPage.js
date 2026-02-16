@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Star, Heart, ExternalLink, Shield, Gift, TrendingUp, Check, User } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../AuthContext';
+import ApplicationFormModal from '../components/ApplicationFormModal';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -17,6 +18,7 @@ const CardDetailPage = () => {
   const [loading, setLoading] = useState(true);
   const [isFavorite, setIsFavorite] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
+  const [showApplicationModal, setShowApplicationModal] = useState(false);
   const [reviewData, setReviewData] = useState({ rating: 5, title: '', comment: '' });
 
   useEffect(() => {
