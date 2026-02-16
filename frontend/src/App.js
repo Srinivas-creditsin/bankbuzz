@@ -1,68 +1,23 @@
-import React, { useState, useEffect, createContext, useContext } from "react";
-import { BrowserRouter, Routes, Route, Link, Navigate, useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route, Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "@/App.css";
 import { Toaster, toast } from "sonner";
 import { 
-  Search, Filter, Star, TrendingUp, Award, CreditCard as CreditCardIcon, 
-  User, Heart, LogOut, Menu, X, Plus, Edit, Trash2, 
-  ChevronDown, Check, Shield, Zap, Globe, Gift, Info, ArrowRight
+  Star, TrendingUp, Award, CreditCard as CreditCardIcon, 
+  User, Heart, LogOut, Menu, X, Shield, ArrowRight
 } from "lucide-react";
+import { AuthProvider, useAuth } from "./AuthContext";
+import CardsPage from "./pages/CardsPage";
+import CardDetailPage from "./pages/CardDetailPage";
+import LoginPage from "./pages/LoginPage";
+import ComparePage from "./pages/ComparePage";
+import { ArticlesPage, ArticleDetailPage } from "./pages/ArticlesPages";
+import DashboardPage from "./pages/DashboardPage";
+import AdminPage from "./pages/AdminPage";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
-
-// Auth Context
-const AuthContext = createContext(null);
-
-const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('token'));
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      fetchUser();
-    } else {
-      setLoading(false);
-    }
-  }, [token]);
-
-  const fetchUser = async () => {
-    try {
-      const response = await axios.get(`${API}/auth/me`);
-      setUser(response.data);
-    } catch (error) {
-      console.error('Failed to fetch user', error);
-      logout();
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const login = (token, userData) => {
-    localStorage.setItem('token', token);
-    setToken(token);
-    setUser(userData);
-    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-  };
-
-  const logout = () => {
-    localStorage.removeItem('token');
-    setToken(null);
-    setUser(null);
-    delete axios.defaults.headers.common['Authorization'];
-  };
-
-  return (
-    <AuthContext.Provider value={{ user, token, login, logout, loading }}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
-
-const useAuth = () => useContext(AuthContext);
 
 // Header Component
 const Header = () => {
