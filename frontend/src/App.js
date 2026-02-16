@@ -5,7 +5,8 @@ import "@/App.css";
 import { Toaster, toast } from "sonner";
 import { 
   Star, TrendingUp, Award, CreditCard as CreditCardIcon, 
-  User, Heart, LogOut, Menu, X, Shield, ArrowRight, Flame, Gift, Building2, ListChecks
+  User, Heart, LogOut, Menu, X, Shield, ArrowRight, Flame, Gift, Building2, ListChecks,
+  Sparkles, CheckCircle, Mail
 } from "lucide-react";
 import { AuthProvider, useAuth } from "./AuthContext";
 import CardsPage from "./pages/CardsPage";
