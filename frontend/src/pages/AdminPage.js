@@ -316,6 +316,15 @@ const AdminPage = () => {
           >
             Articles
           </button>
+          <button
+            onClick={() => setActiveTab('newsletter')}
+            className={`px-6 py-2 rounded-full font-medium transition-colors ${
+              activeTab === 'newsletter' ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'
+            }`}
+            data-testid="newsletter-tab"
+          >
+            Newsletter
+          </button>
         </div>
 
         {activeTab === 'overview' && stats && (
