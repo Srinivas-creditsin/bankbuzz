@@ -247,9 +247,9 @@ const HomePage = () => {
             </div>
             <div className="hidden md:block">
               <img 
-                src="https://images.unsplash.com/photo-1537724326059-2ea20251b9c8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwxfHxwcmVtaXVtJTIwYmxhY2slMjBjcmVkaXQlMjBjYXJkJTIwM2QlMjByZW5kZXIlMjBmbG9hdGluZ3xlbnwwfHx8fDE3NzEyNjQzMDN8MA&ixlib=rb-4.1.0&q=85" 
-                alt="Premium Credit Card"
-                className="rounded-xl shadow-2xl"
+                src="https://images.unsplash.com/photo-1559526324-593bc073d938?w=600&h=400&fit=crop" 
+                alt="Premium Credit Cards"
+                className="rounded-2xl shadow-2xl"
               />
             </div>
           </div>
