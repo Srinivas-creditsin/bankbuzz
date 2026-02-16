@@ -259,6 +259,29 @@ const HomePage = () => {
       {/* Features Section */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Hot Deals Banner */}
+          <div className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 rounded-2xl p-8 text-white mb-12 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32"></div>
+            <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full -ml-24 -mb-24"></div>
+            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between">
+              <div className="mb-4 md:mb-0">
+                <div className="flex items-center gap-2 mb-2">
+                  <Flame className="h-6 w-6 animate-pulse" />
+                  <span className="bg-white text-red-600 px-3 py-1 rounded-full text-sm font-bold">LIMITED TIME</span>
+                </div>
+                <h3 className="text-3xl font-bold mb-2">Hot Deals on Credit Cards!</h3>
+                <p className="text-lg opacity-90">Get welcome bonuses worth up to ₹10,000</p>
+              </div>
+              <button 
+                onClick={() => navigate('/deals')} 
+                className="bg-white text-orange-600 hover:bg-slate-100 rounded-full px-8 py-3 font-semibold transition-all flex items-center gap-2"
+                data-testid="view-deals-btn"
+              >
+                View All Deals <ArrowRight className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+
           <div className="grid md:grid-cols-3 gap-8">
             <div className="text-center p-6" data-testid="feature-compare">
               <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
