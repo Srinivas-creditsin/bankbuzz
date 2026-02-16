@@ -372,7 +372,124 @@ const HomePage = () => {
           </button>
         </div>
       </section>
+
+      {/* Not Sure Section */}
+      <section className="py-16 bg-gradient-to-br from-purple-50 to-blue-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12">
+            <div className="grid md:grid-cols-2 gap-8 items-center">
+              <div>
+                <div className="inline-flex items-center gap-2 bg-purple-100 text-purple-700 px-4 py-2 rounded-full mb-4">
+                  <Sparkles className="h-5 w-5" />
+                  <span className="font-semibold">Smart Recommendation</span>
+                </div>
+                <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+                  Not Sure Which Card to Choose?
+                </h2>
+                <p className="text-lg text-slate-600 mb-6">
+                  Answer 5 simple questions and our smart algorithm will recommend the perfect credit cards tailored to your needs and spending habits.
+                </p>
+                <ul className="space-y-3 mb-6">
+                  <li className="flex items-center gap-2 text-slate-700">
+                    <CheckCircle className="h-5 w-5 text-emerald-500" />
+                    Personalized recommendations
+                  </li>
+                  <li className="flex items-center gap-2 text-slate-700">
+                    <CheckCircle className="h-5 w-5 text-emerald-500" />
+                    Based on your spending patterns
+                  </li>
+                  <li className="flex items-center gap-2 text-slate-700">
+                    <CheckCircle className="h-5 w-5 text-emerald-500" />
+                    Find the best rewards for you
+                  </li>
+                </ul>
+                <button 
+                  onClick={() => navigate('/find-card')}
+                  className="bg-gradient-to-r from-purple-600 to-blue-600 text-white hover:from-purple-700 hover:to-blue-700 rounded-full px-8 py-3 font-semibold transition-all inline-flex items-center gap-2"
+                  data-testid="find-card-btn"
+                >
+                  <Sparkles className="h-5 w-5" />
+                  Find My Perfect Card
+                </button>
+              </div>
+              <div className="hidden md:block">
+                <img 
+                  src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=500&h=400&fit=crop" 
+                  alt="Choose Credit Card"
+                  className="rounded-xl shadow-lg"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Newsletter Section */}
+      <section className="py-16 bg-slate-900 text-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <Mail className="h-12 w-12 text-emerald-400 mx-auto mb-4" />
+            <h2 className="text-3xl font-bold mb-4">Subscribe to Our Newsletter</h2>
+            <p className="text-lg text-slate-300 mb-8">
+              Get the latest financial tips, exclusive credit card offers, and insider deals delivered to your inbox.
+            </p>
+            <NewsletterForm />
+          </div>
+        </div>
+      </section>
     </div>
+  );
+};
+
+// Newsletter Form Component
+const NewsletterForm = () => {
+  const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      await axios.post(`${API}/newsletter/subscribe`, { email });
+      toast.success('Successfully subscribed to newsletter!');
+      setEmail('');
+    } catch (error) {
+      if (error.response?.status === 400) {
+        toast.error('Email already subscribed');
+      } else {
+        toast.error('Failed to subscribe. Please try again.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="max-w-md mx-auto">
+      <div className="flex gap-2">
+        <input
+          type=\"email\"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder=\"Enter your email\"
+          required
+          className=\"flex-1 px-6 py-3 rounded-full text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500\"
+          data-testid=\"newsletter-email-input\"
+        />
+        <button
+          type=\"submit\"
+          disabled={loading}
+          className=\"bg-emerald-500 hover:bg-emerald-600 text-white rounded-full px-8 py-3 font-semibold transition-all disabled:opacity-50\"
+          data-testid=\"newsletter-subscribe-btn\"
+        >
+          {loading ? 'Subscribing...' : 'Subscribe'}
+        </button>
+      </div>
+      <p className=\"text-xs text-slate-400 mt-3\">
+        No spam. Unsubscribe anytime. We respect your privacy.
+      </p>
+    </form>
   );
 };
 
