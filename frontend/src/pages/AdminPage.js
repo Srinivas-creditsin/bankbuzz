@@ -586,6 +586,90 @@ const AdminPage = () => {
           </div>
         )}
 
+        {activeTab === 'applications' && (
+          <div data-testid="applications-section">
+            <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+              <div className="p-6 border-b border-slate-200">
+                <h3 className="text-xl font-bold">Credit Card Applications</h3>
+                <p className="text-sm text-slate-600 mt-1">
+                  Manage customer applications from BankBuzz
+                </p>
+              </div>
+              
+              {applications.length === 0 ? (
+                <div className="p-12 text-center">
+                  <p className="text-slate-600">No applications yet</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50">
+                        <th className="text-left p-4 font-semibold">Applicant</th>
+                        <th className="text-left p-4 font-semibold">Card</th>
+                        <th className="text-left p-4 font-semibold">Company</th>
+                        <th className="text-left p-4 font-semibold">Salary</th>
+                        <th className="text-left p-4 font-semibold">Contact</th>
+                        <th className="text-left p-4 font-semibold">Status</th>
+                        <th className="text-left p-4 font-semibold">Applied Date</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {applications.map(app => (
+                        <tr key={app.id} className="border-b border-slate-100 hover:bg-slate-50" data-testid={`application-row-${app.id}`}>
+                          <td className="p-4">
+                            <div>
+                              <p className="font-semibold text-slate-900">{app.full_name}</p>
+                              <p className="text-sm text-slate-600">{app.email}</p>
+                            </div>
+                          </td>
+                          <td className="p-4">
+                            <div>
+                              <p className="font-semibold text-slate-900">{app.card_name}</p>
+                              <p className="text-sm text-slate-600">{app.bank}</p>
+                            </div>
+                          </td>
+                          <td className="p-4">{app.company}</td>
+                          <td className="p-4">
+                            <span className="font-semibold">₹{app.monthly_salary.toLocaleString()}</span>
+                          </td>
+                          <td className="p-4">
+                            <p className="text-sm">{app.mobile}</p>
+                          </td>
+                          <td className="p-4">
+                            <select
+                              value={app.status}
+                              onChange={async (e) => {
+                                try {
+                                  await axios.put(`${API}/admin/applications/${app.id}/status?status=${e.target.value}`);
+                                  toast.success('Status updated');
+                                  fetchApplications();
+                                } catch (error) {
+                                  toast.error('Failed to update status');
+                                }
+                              }}
+                              className={`px-3 py-1 rounded-full text-sm font-semibold border ${\n                                app.status === 'Approved' ? 'bg-green-100 text-green-700 border-green-200' :\n                                app.status === 'Rejected' ? 'bg-red-100 text-red-700 border-red-200' :\n                                app.status === 'Under Review' ? 'bg-blue-100 text-blue-700 border-blue-200' :\n                                'bg-orange-100 text-orange-700 border-orange-200'\n                              }`}
+                              data-testid={`status-select-${app.id}`}
+                            >
+                              <option value="Pending">Pending</option>
+                              <option value="Under Review">Under Review</option>
+                              <option value="Approved">Approved</option>
+                              <option value="Rejected">Rejected</option>
+                            </select>
+                          </td>
+                          <td className="p-4 text-sm text-slate-600">
+                            {new Date(app.created_at).toLocaleDateString()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {activeTab === 'articles' && (
           <div data-testid="articles-section">
             <div className="bg-white rounded-xl shadow-sm p-6">
