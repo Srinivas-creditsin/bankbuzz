@@ -15,6 +15,7 @@ import ComparePage from "./pages/ComparePage";
 import { ArticlesPage, ArticleDetailPage } from "./pages/ArticlesPages";
 import DashboardPage from "./pages/DashboardPage";
 import AdminPage from "./pages/AdminPage";
+import { PrivacyPolicyPage, TermsOfServicePage, DisclaimerPage } from "./pages/LegalPages";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
