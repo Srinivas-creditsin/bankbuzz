@@ -324,8 +324,8 @@ async def create_review(review_data: ReviewCreate, current_user: dict = Depends(
     
     await db.reviews.insert_one(review_dict)
     
-    # Update card rating
-    reviews = await db.reviews.find({"card_id": review_data.card_id}, {"_id": 0}).to_list(1000)
+    # Update card rating - optimized query
+    reviews = await db.reviews.find({"card_id": review_data.card_id}, {"_id": 0, "rating": 1}).to_list(1000)
     avg_rating = sum(r['rating'] for r in reviews) / len(reviews)
     await db.credit_cards.update_one(
         {"id": review_data.card_id},
