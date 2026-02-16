@@ -1,54 +1,492 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import React, { useState, useEffect, createContext, useContext } from "react";
+import { BrowserRouter, Routes, Route, Link, Navigate, useNavigate } from "react-router-dom";
 import axios from "axios";
+import "@/App.css";
+import { Toaster, toast } from "sonner";
+import { 
+  Search, Filter, Star, TrendingUp, Award, CreditCard as CreditCardIcon, 
+  User, Heart, LogOut, Menu, X, Plus, Edit, Trash2, 
+  ChevronDown, Check, Shield, Zap, Globe, Gift, Info, ArrowRight
+} from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
+// Auth Context
+const AuthContext = createContext(null);
+
+const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem('token'));
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (token) {
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      fetchUser();
+    } else {
+      setLoading(false);
+    }
+  }, [token]);
+
+  const fetchUser = async () => {
     try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+      const response = await axios.get(`${API}/auth/me`);
+      setUser(response.data);
+    } catch (error) {
+      console.error('Failed to fetch user', error);
+      logout();
+    } finally {
+      setLoading(false);
     }
   };
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+  const login = (token, userData) => {
+    localStorage.setItem('token', token);
+    setToken(token);
+    setUser(userData);
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  };
+
+  const logout = () => {
+    localStorage.removeItem('token');
+    setToken(null);
+    setUser(null);
+    delete axios.defaults.headers.common['Authorization'];
+  };
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
+    <AuthContext.Provider value={{ user, token, login, logout, loading }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+const useAuth = () => useContext(AuthContext);
+
+// Header Component
+const Header = () => {
+  const { user, logout } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+
+  return (
+    <header className="bg-white border-b border-slate-200 sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          <Link to="/" className="flex items-center space-x-2" data-testid="logo-link">
+            <CreditCardIcon className="h-8 w-8 text-emerald-500" />
+            <span className="text-2xl font-bold text-slate-900">BankBuzz</span>
+          </Link>
+
+          <nav className="hidden md:flex items-center space-x-8">
+            <Link to="/cards" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-cards">
+              Credit Cards
+            </Link>
+            <Link to="/compare" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-compare">
+              Compare
+            </Link>
+            <Link to="/articles" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-articles">
+              Learn
+            </Link>
+            
+            {user ? (
+              <>
+                {user.is_admin && (
+                  <Link to="/admin" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-admin">
+                    Admin
+                  </Link>
+                )}
+                <Link to="/dashboard" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-dashboard">
+                  <User className="h-5 w-5" />
+                </Link>
+                <button onClick={logout} className="btn-outline" data-testid="logout-btn">
+                  <LogOut className="h-4 w-4 inline mr-1" />
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Link to="/login" className="btn-primary" data-testid="login-btn">
+                Login
+              </Link>
+            )}
+          </nav>
+
+          <button
+            className="md:hidden"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            data-testid="mobile-menu-btn"
+          >
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
+      </div>
+
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-white border-t border-slate-200 py-4" data-testid="mobile-menu">
+          <div className="px-4 space-y-3">
+            <Link to="/cards" className="block text-slate-600 hover:text-slate-900 font-medium">
+              Credit Cards
+            </Link>
+            <Link to="/compare" className="block text-slate-600 hover:text-slate-900 font-medium">
+              Compare
+            </Link>
+            <Link to="/articles" className="block text-slate-600 hover:text-slate-900 font-medium">
+              Learn
+            </Link>
+            {user ? (
+              <>
+                <Link to="/dashboard" className="block text-slate-600 hover:text-slate-900 font-medium">
+                  Dashboard
+                </Link>
+                {user.is_admin && (
+                  <Link to="/admin" className="block text-slate-600 hover:text-slate-900 font-medium">
+                    Admin
+                  </Link>
+                )}
+                <button onClick={logout} className="btn-outline w-full">
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Link to="/login" className="btn-primary w-full block text-center">
+                Login
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+};
+
+// Footer Component
+const Footer = () => {
+  return (
+    <footer className="bg-slate-900 text-white mt-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div>
+            <div className="flex items-center space-x-2 mb-4">
+              <CreditCardIcon className="h-8 w-8 text-emerald-500" />
+              <span className="text-xl font-bold">BankBuzz</span>
+            </div>
+            <p className="text-slate-400">
+              Your trusted guide to finding the perfect credit card in India.
+            </p>
+          </div>
+          
+          <div>
+            <h3 className="font-semibold mb-4">Quick Links</h3>
+            <ul className="space-y-2 text-slate-400">
+              <li><Link to="/cards" className="hover:text-white transition-colors">Browse Cards</Link></li>
+              <li><Link to="/compare" className="hover:text-white transition-colors">Compare Cards</Link></li>
+              <li><Link to="/articles" className="hover:text-white transition-colors">Learn</Link></li>
+            </ul>
+          </div>
+          
+          <div>
+            <h3 className="font-semibold mb-4">Categories</h3>
+            <ul className="space-y-2 text-slate-400">
+              <li>Travel Cards</li>
+              <li>Cashback Cards</li>
+              <li>Rewards Cards</li>
+              <li>Premium Cards</li>
+            </ul>
+          </div>
+          
+          <div>
+            <h3 className="font-semibold mb-4">Legal</h3>
+            <ul className="space-y-2 text-slate-400">
+              <li>Privacy Policy</li>
+              <li>Terms of Service</li>
+              <li>Disclaimer</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div className="border-t border-slate-800 mt-8 pt-8 text-center text-slate-400">
+          <p>&copy; 2026 BankBuzz.in. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+// Home Page
+const HomePage = () => {
+  const [featuredCards, setFeaturedCards] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchFeaturedCards();
+  }, []);
+
+  const fetchFeaturedCards = async () => {
+    try {
+      const response = await axios.get(`${API}/cards?is_featured=true`);
+      setFeaturedCards(response.data.slice(0, 6));
+    } catch (error) {
+      console.error('Failed to fetch featured cards', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fade-in">
+      {/* Hero Section */}
+      <section className="hero-gradient text-white py-20 md:py-32">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6" data-testid="hero-title">
+                Find Your Perfect Credit Card
+              </h1>
+              <p className="text-lg md:text-xl text-slate-300 mb-8">
+                Compare top credit cards in India. Get rewards, cashback, and exclusive benefits tailored to your lifestyle.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <button 
+                  onClick={() => navigate('/cards')} 
+                  className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-full px-8 py-3 font-semibold transition-all"
+                  data-testid="browse-cards-btn"
+                >
+                  Browse All Cards
+                </button>
+                <button 
+                  onClick={() => navigate('/compare')} 
+                  className="border-2 border-white text-white hover:bg-white hover:text-slate-900 rounded-full px-8 py-3 font-semibold transition-all"
+                  data-testid="compare-cards-btn"
+                >
+                  Compare Cards
+                </button>
+              </div>
+            </div>
+            <div className="hidden md:block">
+              <img 
+                src="https://images.unsplash.com/photo-1537724326059-2ea20251b9c8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwxfHxwcmVtaXVtJTIwYmxhY2slMjBjcmVkaXQlMjBjYXJkJTIwM2QlMjByZW5kZXIlMjBmbG9hdGluZ3xlbnwwfHx8fDE3NzEyNjQzMDN8MA&ixlib=rb-4.1.0&q=85" 
+                alt="Premium Credit Card"
+                className="rounded-xl shadow-2xl"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="text-center p-6" data-testid="feature-compare">
+              <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <TrendingUp className="h-8 w-8 text-emerald-600" />
+              </div>
+              <h3 className="text-xl font-bold mb-2">Compare & Choose</h3>
+              <p className="text-slate-600">
+                Compare features, rewards, and fees side-by-side to make informed decisions.
+              </p>
+            </div>
+            
+            <div className="text-center p-6" data-testid="feature-expert">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Award className="h-8 w-8 text-blue-600" />
+              </div>
+              <h3 className="text-xl font-bold mb-2">Expert Reviews</h3>
+              <p className="text-slate-600">
+                Read real user reviews and ratings to find the best card for you.
+              </p>
+            </div>
+            
+            <div className="text-center p-6" data-testid="feature-secure">
+              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Shield className="h-8 w-8 text-purple-600" />
+              </div>
+              <h3 className="text-xl font-bold mb-2">100% Secure</h3>
+              <p className="text-slate-600">
+                Your data is safe with us. We never share your information.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Cards */}
+      <section className="py-16 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4" data-testid="featured-cards-title">
+              Featured Credit Cards
+            </h2>
+            <p className="text-lg text-slate-600">
+              Top-rated cards selected by our experts
+            </p>
+          </div>
+
+          {loading ? (
+            <div className="grid md:grid-cols-3 gap-6">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="bg-white rounded-xl p-6 shimmer h-64"></div>
+              ))}
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-6" data-testid="featured-cards-grid">
+              {featuredCards.map(card => (
+                <CreditCardPreview key={card.id} card={card} />
+              ))}
+            </div>
+          )}
+
+          <div className="text-center mt-8">
+            <button 
+              onClick={() => navigate('/cards')} 
+              className="btn-primary"
+              data-testid="view-all-cards-btn"
+            >
+              View All Cards <ArrowRight className="inline h-5 w-5 ml-2" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-16 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+            Ready to Find Your Perfect Card?
+          </h2>
+          <p className="text-lg mb-8 opacity-90">
+            Join thousands of satisfied users who found their ideal credit card with BankBuzz
+          </p>
+          <button 
+            onClick={() => navigate('/cards')} 
+            className="bg-white text-emerald-600 hover:bg-slate-100 rounded-full px-8 py-3 font-semibold transition-all"
+            data-testid="cta-get-started-btn"
+          >
+            Get Started Now
+          </button>
+        </div>
+      </section>
     </div>
   );
 };
 
-function App() {
+// Credit Card Preview Component
+const CreditCardPreview = ({ card, showFavorite = false }) => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [isFavorite, setIsFavorite] = useState(false);
+
+  useEffect(() => {
+    if (user && user.favorites) {
+      setIsFavorite(user.favorites.includes(card.id));
+    }
+  }, [user, card.id]);
+
+  const toggleFavorite = async (e) => {
+    e.stopPropagation();
+    if (!user) {
+      toast.error('Please login to save favorites');
+      navigate('/login');
+      return;
+    }
+
+    try {
+      if (isFavorite) {
+        await axios.delete(`${API}/favorites/${card.id}`);
+        toast.success('Removed from favorites');
+      } else {
+        await axios.post(`${API}/favorites/${card.id}`);
+        toast.success('Added to favorites');
+      }
+      setIsFavorite(!isFavorite);
+    } catch (error) {
+      toast.error('Failed to update favorites');
+    }
+  };
+
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+    <div 
+      className="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-lg transition-all cursor-pointer card-hover"
+      onClick={() => navigate(`/cards/${card.id}`)}
+      data-testid={`card-preview-${card.id}`}
+    >
+      <div className="p-6">
+        <div className="flex justify-between items-start mb-4">
+          <div>
+            <h3 className="text-lg font-bold text-slate-900 mb-1">{card.name}</h3>
+            <p className="text-sm text-slate-600">{card.bank}</p>
+          </div>
+          {showFavorite && (
+            <button 
+              onClick={toggleFavorite} 
+              className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+              data-testid={`favorite-btn-${card.id}`}
+            >
+              <Heart className={`h-5 w-5 ${isFavorite ? 'fill-red-500 text-red-500' : 'text-slate-400'}`} />
+            </button>
+          )}
+        </div>
+
+        <div className="mb-4">
+          <div className="flex items-center gap-1 mb-2">
+            {[...Array(5)].map((_, i) => (
+              <Star
+                key={i}
+                className={`h-4 w-4 ${i < Math.floor(card.rating) ? 'fill-yellow-400 text-yellow-400' : 'text-slate-300'}`}
+              />
+            ))}
+            <span className="text-sm text-slate-600 ml-1">
+              {card.rating.toFixed(1)} ({card.review_count})
+            </span>
+          </div>
+        </div>
+
+        <div className="space-y-2 mb-4">
+          <div className="flex justify-between text-sm">
+            <span className="text-slate-600">Annual Fee</span>
+            <span className="font-semibold">₹{card.annual_fee}</span>
+          </div>
+          <div className="flex justify-between text-sm">
+            <span className="text-slate-600">Rewards</span>
+            <span className="font-semibold text-emerald-600">{card.rewards_type}</span>
+          </div>
+        </div>
+
+        <div className="flex gap-2 mb-4">
+          <span className="badge-neutral">{card.card_type}</span>
+          {card.is_featured && <span className="badge-success">Featured</span>}
+        </div>
+
+        <button 
+          className="btn-secondary w-full"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(`/cards/${card.id}`);
+          }}
+          data-testid={`view-details-btn-${card.id}`}
+        >
+          View Details
+        </button>
+      </div>
     </div>
   );
-}
+};
 
-export default App;
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="App">
+          <Header />
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+          </Routes>
+          <Footer />
+          <Toaster position="top-right" richColors />
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
