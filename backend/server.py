@@ -494,6 +494,61 @@ async def subscribe_newsletter(data: NewsletterSubscribe):
     })
     return {"message": "Successfully subscribed to newsletter"}
 
+# ==================== CARD APPLICATIONS ====================
+
+class CardApplication(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    card_id: str
+    card_name: str
+    bank: str
+    full_name: str
+    mobile: str
+    company: str
+    monthly_salary: float
+    email: EmailStr
+    status: str = "Pending"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CardApplicationCreate(BaseModel):
+    card_id: str
+    card_name: str
+    bank: str
+    full_name: str
+    mobile: str
+    company: str
+    monthly_salary: float
+    email: EmailStr
+
+@api_router.post("/applications")
+async def create_application(app_data: CardApplicationCreate):
+    application = CardApplication(**app_data.model_dump())
+    app_dict = application.model_dump()
+    app_dict['created_at'] = app_dict['created_at'].isoformat()
+    
+    await db.card_applications.insert_one(app_dict)
+    return {"message": "Application submitted successfully", "application_id": application.id}
+
+@api_router.get("/admin/applications")
+async def get_all_applications(admin: dict = Depends(get_admin_user)):
+    applications = await db.card_applications.find({}, {"_id": 0}).to_list(1000)
+    
+    for app in applications:
+        if isinstance(app.get('created_at'), str):
+            app['created_at'] = datetime.fromisoformat(app['created_at'])
+    
+    return applications
+
+@api_router.put("/admin/applications/{app_id}/status")
+async def update_application_status(app_id: str, status: str, admin: dict = Depends(get_admin_user)):
+    result = await db.card_applications.update_one(
+        {"id": app_id},
+        {"$set": {"status": status}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Application not found")
+    return {"message": "Status updated successfully"}
+
 # Include router
 app.include_router(api_router)
 
