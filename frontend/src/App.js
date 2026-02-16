@@ -99,6 +99,13 @@ const Header = () => {
             <Link to="/cards" className="block text-slate-600 hover:text-slate-900 font-medium">
               Credit Cards
             </Link>
+            <Link to="/deals" className="block text-slate-600 hover:text-slate-900 font-medium flex items-center gap-2">
+              <Flame className="h-4 w-4 text-orange-500" />
+              Hot Deals
+            </Link>
+            <Link to="/bank-offers" className="block text-slate-600 hover:text-slate-900 font-medium">
+              Bank Offers
+            </Link>
             <Link to="/compare" className="block text-slate-600 hover:text-slate-900 font-medium">
               Compare
             </Link>
@@ -107,6 +114,9 @@ const Header = () => {
             </Link>
             {user ? (
               <>
+                <Link to="/tracker" className="block text-slate-600 hover:text-slate-900 font-medium">
+                  Application Tracker
+                </Link>
                 <Link to="/dashboard" className="block text-slate-600 hover:text-slate-900 font-medium">
                   Dashboard
                 </Link>
