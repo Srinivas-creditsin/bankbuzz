@@ -37,7 +37,7 @@ const DashboardPage = () => {
 
   const updateNotifications = async (enabled) => {
     try {
-      await axios.put(`${API}/user/notifications?email_notifications=${enabled}`);
+      await axios.put(`${API}/user/notifications`, { email_notifications: enabled });
       setEmailNotifications(enabled);
       toast.success('Notification preferences updated');
     } catch (error) {
