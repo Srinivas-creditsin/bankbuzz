@@ -20,6 +20,7 @@ import { PrivacyPolicyPage, TermsOfServicePage, DisclaimerPage } from "./pages/L
 import DealsPage from "./pages/DealsPage";
 import BankOffersPage from "./pages/BankOffersPage";
 import ApplicationTrackerPage from "./pages/ApplicationTrackerPage";
+import CardRecommendationWizard from "./pages/CardRecommendationWizard";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
