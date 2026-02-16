@@ -182,6 +182,91 @@ const AdminPage = () => {
     });
   };
 
+  const handleEditArticle = (article) => {
+    setEditingArticle(article);
+    setArticleFormData({
+      title: article.title,
+      slug: article.slug,
+      excerpt: article.excerpt,
+      content: article.content,
+      category: article.category,
+      image_url: article.image_url,
+      author: article.author,
+      read_time: article.read_time
+    });
+    setShowArticleForm(true);
+  };
+
+  const handleSubmitArticle = async (e) => {
+    e.preventDefault();
+
+    try {
+      if (editingArticle) {
+        await axios.put(`${API}/articles/${editingArticle.id}`, articleFormData);
+        toast.success('Article updated successfully');
+      } else {
+        await axios.post(`${API}/articles`, articleFormData);
+        toast.success('Article created successfully');
+      }
+      setShowArticleForm(false);
+      setEditingArticle(null);
+      resetArticleForm();
+      fetchArticles();
+    } catch (error) {
+      toast.error(`Failed to ${editingArticle ? 'update' : 'create'} article`);
+    }
+  };
+
+  const handleDeleteArticle = async (articleId) => {
+    if (!window.confirm('Are you sure you want to delete this article?')) return;
+
+    try {
+      await axios.delete(`${API}/articles/${articleId}`);
+      toast.success('Article deleted successfully');
+      fetchArticles();
+    } catch (error) {
+      toast.error('Failed to delete article');
+    }
+  };
+
+  const resetArticleForm = () => {
+    setArticleFormData({
+      title: '',
+      slug: '',
+      excerpt: '',
+      content: '',
+      category: 'Guide',
+      image_url: '',
+      author: 'BankBuzz Team',
+      read_time: 5
+    });
+  };
+
+  const exportNewsletterEmails = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/newsletter`);
+      const subscribers = response.data;
+      
+      // Create CSV content
+      const csvContent = subscribers.map(sub => sub.email).join('\n');
+      
+      // Download CSV
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `newsletter_subscribers_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+      
+      toast.success(`Exported ${subscribers.length} email addresses`);
+    } catch (error) {
+      toast.error('Failed to export newsletter emails');
+    }
+  };
+
   if (!user || !user.is_admin) return null;
 
   return (
