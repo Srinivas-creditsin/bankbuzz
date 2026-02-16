@@ -416,8 +416,8 @@ const HomePage = () => {
               </div>
               <div className="hidden md:block">
                 <img 
-                  src="https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=500&h=400&fit=crop&q=80" 
-                  alt="Person using credit card for shopping"
+                  src="https://images.unsplash.com/photo-1704088030734-96769c4593a2?w=500&h=400&fit=crop&q=80" 
+                  alt="Woman shopping online with card"
                   className="rounded-xl shadow-lg"
                 />
               </div>
