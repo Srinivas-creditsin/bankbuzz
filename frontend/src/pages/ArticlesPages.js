@@ -158,7 +158,46 @@ export const ArticleDetailPage = () => {
               </div>
             </div>
             <div className="prose prose-lg max-w-none" data-testid="article-content">
-              <p>{article.content}</p>
+              {article.content.split('\n').map((paragraph, index) => {
+                // Skip empty paragraphs
+                if (!paragraph.trim()) return null;
+                
+                // Check if it's a heading (starts with # or is all caps short line)
+                if (paragraph.startsWith('# ')) {
+                  return <h2 key={index} className="text-2xl font-bold mt-8 mb-4">{paragraph.replace('# ', '')}</h2>;
+                }
+                if (paragraph.startsWith('## ')) {
+                  return <h3 key={index} className="text-xl font-semibold mt-6 mb-3">{paragraph.replace('## ', '')}</h3>;
+                }
+                if (paragraph.startsWith('### ')) {
+                  return <h4 key={index} className="text-lg font-semibold mt-4 mb-2">{paragraph.replace('### ', '')}</h4>;
+                }
+                
+                // Check if it's a list item
+                if (paragraph.trim().startsWith('- ') || paragraph.trim().startsWith('• ')) {
+                  return (
+                    <li key={index} className="ml-6 mb-2 list-disc">
+                      {paragraph.replace(/^[-•]\s*/, '')}
+                    </li>
+                  );
+                }
+                
+                // Check if it's a numbered list
+                if (/^\d+\.\s/.test(paragraph.trim())) {
+                  return (
+                    <li key={index} className="ml-6 mb-2 list-decimal">
+                      {paragraph.replace(/^\d+\.\s*/, '')}
+                    </li>
+                  );
+                }
+                
+                // Regular paragraph
+                return (
+                  <p key={index} className="mb-4 text-slate-700 leading-relaxed">
+                    {paragraph}
+                  </p>
+                );
+              })}
             </div>
           </div>
         </article>
