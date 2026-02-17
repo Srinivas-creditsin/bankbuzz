@@ -279,6 +279,7 @@ const AdminPage = () => {
     }
   };
 
+  if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
   if (!user || !user.is_admin) return null;
 
   return (
