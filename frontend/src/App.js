@@ -155,10 +155,10 @@ const Footer = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
-            <div className="flex items-center space-x-2 mb-4">
+            <Link to="/" className="flex items-center space-x-2 mb-4">
               <CreditCardIcon className="h-8 w-8 text-emerald-500" />
               <span className="text-xl font-bold">BankBuzz</span>
-            </div>
+            </Link>
             <p className="text-slate-400">
               Your trusted guide to finding the perfect credit card in India.
             </p>
