@@ -3,24 +3,43 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Clock, TrendingUp, Zap, Gift, Star, Flame, Timer, Eye, Heart, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
+import { DealCard } from '../components/DealCountdown';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const DealsPage = () => {
   const [hotDeals, setHotDeals] = useState([]);
+  const [liveDeals, setLiveDeals] = useState([]);
   const [trendingCards, setTrendingCards] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchDeals();
+    // Auto-refresh deals every 30 seconds for real-time sync
+    const interval = setInterval(fetchLiveDeals, 30000);
+    return () => clearInterval(interval);
   }, []);
+
+  const fetchLiveDeals = async () => {
+    try {
+      const response = await axios.get(`${API}/deals`);
+      setLiveDeals(response.data);
+    } catch (error) {
+      console.error('Failed to fetch live deals');
+    }
+  };
 
   const fetchDeals = async () => {
     try {
-      const response = await axios.get(`${API}/cards`);
-      const cards = response.data;
+      // Fetch live deals with expiry
+      const dealsResponse = await axios.get(`${API}/deals`);
+      setLiveDeals(dealsResponse.data);
+      
+      // Fetch card-based deals
+      const cardsResponse = await axios.get(`${API}/cards`);
+      const cards = cardsResponse.data;
       
       // Hot deals: Featured cards with low/zero fees
       const deals = cards.filter(card => card.is_featured || card.annual_fee === 0).slice(0, 6);
@@ -38,6 +57,25 @@ const DealsPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50" data-testid="deals-page">
+      {/* Live Deals with Countdown */}
+      {liveDeals.length > 0 && (
+        <div className="bg-gradient-to-r from-red-600 to-orange-500 py-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="bg-white/20 p-2 rounded-full">
+                <Timer className="h-6 w-6 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-white">Live Deals - Expiring Soon!</h2>
+            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {liveDeals.slice(0, 3).map(deal => (
+                <DealCard key={deal.id} deal={deal} onApply={() => navigate('/cards')} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Hero Banner with Urgent Offer */}
       <div className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
