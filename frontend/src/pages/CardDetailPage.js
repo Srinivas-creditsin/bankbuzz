@@ -130,6 +130,8 @@ const CardDetailPage = () => {
     try {
       const response = await axios.get(`${API}/cards/${cardId}`);
       setCard(response.data);
+      // Track card view
+      axios.post(`${API}/analytics/track`, { event: 'card_view', card_id: cardId }).catch(() => {});
     } catch (error) {
       toast.error('Failed to load card details');
       navigate('/cards');
