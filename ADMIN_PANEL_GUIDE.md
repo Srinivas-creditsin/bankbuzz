@@ -3,7 +3,7 @@
 ## 📍 How to Access Admin Panel
 
 ### Step 1: Go to Login Page
-**URL:** https://bankbuzz-compare.preview.emergentagent.com/login
+**URL:** https://bankbuzz-cc.preview.emergentagent.com/login
 
 ### Step 2: Enter Admin Credentials
 - **Email:** `admin@bankbuzz.com`
@@ -13,7 +13,7 @@
 
 ### Step 4: Navigate to Admin Panel
 After login, you'll see "Admin" link in the navigation menu. Click it or go directly to:
-**URL:** https://bankbuzz-compare.preview.emergentagent.com/admin
+**URL:** https://bankbuzz-cc.preview.emergentagent.com/admin
 
 ---
 
@@ -234,6 +234,6 @@ You now have complete control over:
 ✅ Apply URLs (bank links)
 ✅ Featured cards (Hot Deals)
 
-**Admin Portal URL:** https://bankbuzz-compare.preview.emergentagent.com/admin
+**Admin Portal URL:** https://bankbuzz-cc.preview.emergentagent.com/admin
 
 **Happy Managing! 🚀**
