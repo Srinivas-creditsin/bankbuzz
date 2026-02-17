@@ -143,8 +143,8 @@ Build a credit card comparison website similar to creditcards.com, featuring Ind
 - [ ] Seasonal deal categories
 
 ### P2 - Medium Priority
-- [ ] AI-powered credit score checker
-- [ ] Personalized comparison reports
+- [x] ~~AI-powered credit score checker~~ ✅ DONE
+- [x] ~~Personalized comparison reports~~ ✅ DONE
 - [ ] Email integration for bulk newsletters
 
 ### P3 - Nice to Have
@@ -153,6 +153,6 @@ Build a credit card comparison website similar to creditcards.com, featuring Ind
 - [ ] A/B testing for card recommendations
 
 ## Refactoring Tasks
-- [ ] Split AdminPage.js into smaller components (CardManager, ArticleManager, etc.)
+- [x] ~~Split AdminPage.js into smaller components~~ ✅ DONE (CardManager, ArticleManager, etc.)
 - [ ] Extract Header/Footer from App.js to separate files
 - [ ] Add proper error boundaries
