@@ -65,6 +65,12 @@ const ComparePage = () => {
     setGeneratingReport(true);
     setAiReport(null);
 
+    // Track comparison event
+    axios.post(`${API}/analytics/track`, { 
+      event: 'comparison', 
+      extra_data: { card_ids: selectedCards.map(c => c.id) } 
+    }).catch(() => {});
+
     try {
       const response = await axios.post(`${API}/ai/comparison-report`, {
         card_ids: selectedCards.map(c => c.id),
