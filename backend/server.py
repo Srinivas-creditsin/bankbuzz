@@ -947,6 +947,232 @@ async def get_analytics(admin: dict = Depends(get_admin_user), days: int = 30):
         "period_days": days
     }
 
+# ==================== DEALS & EXPIRY MANAGEMENT ====================
+
+class Deal(BaseModel):
+    title: str
+    description: str
+    card_id: Optional[str] = None
+    discount_percent: Optional[int] = None
+    bonus_points: Optional[int] = None
+    promo_code: Optional[str] = None
+    expires_at: str  # ISO format datetime
+    is_active: bool = True
+    deal_type: str = "general"  # general, limited_time, flash_sale, bank_specific
+
+class DealCreate(Deal):
+    pass
+
+@api_router.post("/admin/deals")
+async def create_deal(deal: DealCreate, admin: dict = Depends(get_admin_user)):
+    """Create a new deal with expiry"""
+    deal_record = {
+        "id": str(uuid.uuid4()),
+        **deal.model_dump(),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.deals.insert_one(deal_record)
+    return {"message": "Deal created", "deal_id": deal_record["id"]}
+
+@api_router.get("/deals")
+async def get_active_deals():
+    """Get all active, non-expired deals"""
+    now = datetime.now(timezone.utc).isoformat()
+    deals = await db.deals.find(
+        {"is_active": True, "expires_at": {"$gt": now}},
+        {"_id": 0}
+    ).sort("expires_at", 1).to_list(100)
+    
+    # Add time remaining for each deal
+    for deal in deals:
+        expires_at = datetime.fromisoformat(deal['expires_at'].replace('Z', '+00:00'))
+        now_dt = datetime.now(timezone.utc)
+        remaining = expires_at - now_dt
+        deal['time_remaining_seconds'] = max(0, int(remaining.total_seconds()))
+        deal['is_expiring_soon'] = remaining.total_seconds() < 86400  # Less than 24 hours
+    
+    return deals
+
+@api_router.get("/admin/deals")
+async def get_all_deals(admin: dict = Depends(get_admin_user)):
+    """Get all deals for admin"""
+    deals = await db.deals.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return deals
+
+@api_router.put("/admin/deals/{deal_id}")
+async def update_deal(deal_id: str, deal: DealCreate, admin: dict = Depends(get_admin_user)):
+    """Update a deal"""
+    result = await db.deals.update_one(
+        {"id": deal_id},
+        {"$set": deal.model_dump()}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Deal not found")
+    return {"message": "Deal updated"}
+
+@api_router.delete("/admin/deals/{deal_id}")
+async def delete_deal(deal_id: str, admin: dict = Depends(get_admin_user)):
+    """Delete a deal"""
+    result = await db.deals.delete_one({"id": deal_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Deal not found")
+    return {"message": "Deal deleted"}
+
+# ==================== A/B TESTING FOR RECOMMENDATIONS ====================
+
+class ABTestConfig(BaseModel):
+    name: str
+    description: str
+    variant_a: dict  # e.g., {"algorithm": "popularity", "weight_rewards": 0.3}
+    variant_b: dict  # e.g., {"algorithm": "personalized", "weight_rewards": 0.7}
+    traffic_split: float = 0.5  # 50% to each variant
+    is_active: bool = True
+
+@api_router.post("/admin/ab-tests")
+async def create_ab_test(config: ABTestConfig, admin: dict = Depends(get_admin_user)):
+    """Create a new A/B test"""
+    test_record = {
+        "id": str(uuid.uuid4()),
+        **config.model_dump(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "results": {"variant_a": {"impressions": 0, "clicks": 0, "conversions": 0},
+                   "variant_b": {"impressions": 0, "clicks": 0, "conversions": 0}}
+    }
+    await db.ab_tests.insert_one(test_record)
+    return {"message": "A/B test created", "test_id": test_record["id"]}
+
+@api_router.get("/admin/ab-tests")
+async def get_ab_tests(admin: dict = Depends(get_admin_user)):
+    """Get all A/B tests"""
+    tests = await db.ab_tests.find({}, {"_id": 0}).to_list(100)
+    return tests
+
+@api_router.get("/recommendations")
+async def get_recommendations(user_id: Optional[str] = None):
+    """Get card recommendations with A/B test variant assignment"""
+    # Get active A/B test
+    active_test = await db.ab_tests.find_one({"is_active": True}, {"_id": 0})
+    
+    # Determine variant (random assignment based on traffic split)
+    import random
+    variant = "a" if random.random() < (active_test['traffic_split'] if active_test else 0.5) else "b"
+    
+    # Get cards
+    cards = await db.credit_cards.find({}, {"_id": 0}).to_list(100)
+    
+    if active_test:
+        config = active_test[f'variant_{variant}']
+        algorithm = config.get('algorithm', 'popularity')
+        
+        if algorithm == 'popularity':
+            # Sort by rating and reviews
+            cards.sort(key=lambda x: (x.get('rating', 0) * x.get('review_count', 0)), reverse=True)
+        elif algorithm == 'rewards_focused':
+            # Prioritize high rewards cards
+            cards.sort(key=lambda x: float(x.get('rewards_rate', '0').replace('X', '').replace('%', '') or 0), reverse=True)
+        elif algorithm == 'low_fee':
+            # Prioritize low/no fee cards
+            cards.sort(key=lambda x: x.get('annual_fee', 999999))
+        elif algorithm == 'balanced':
+            # Balance between rewards and fees
+            cards.sort(key=lambda x: (x.get('rating', 0) * 10 - x.get('annual_fee', 0) / 1000), reverse=True)
+        
+        # Track impression
+        await db.ab_tests.update_one(
+            {"id": active_test['id']},
+            {"$inc": {f"results.variant_{variant}.impressions": 1}}
+        )
+    
+    return {
+        "cards": cards[:6],
+        "variant": variant,
+        "test_id": active_test['id'] if active_test else None
+    }
+
+@api_router.post("/recommendations/track")
+async def track_recommendation_action(test_id: str, variant: str, action: str):
+    """Track clicks and conversions for A/B test"""
+    if action not in ['click', 'conversion']:
+        raise HTTPException(status_code=400, detail="Invalid action")
+    
+    field = 'clicks' if action == 'click' else 'conversions'
+    await db.ab_tests.update_one(
+        {"id": test_id},
+        {"$inc": {f"results.variant_{variant}.{field}": 1}}
+    )
+    return {"status": "tracked"}
+
+# ==================== PUSH NOTIFICATIONS ====================
+
+class PushSubscription(BaseModel):
+    endpoint: str
+    keys: dict  # p256dh and auth keys
+
+class PushNotification(BaseModel):
+    title: str
+    body: str
+    icon: Optional[str] = None
+    url: Optional[str] = None
+    target: str = "all"  # all, subscribers, or specific user_id
+
+@api_router.post("/push/subscribe")
+async def subscribe_to_push(subscription: PushSubscription):
+    """Subscribe to push notifications"""
+    sub_record = {
+        "id": str(uuid.uuid4()),
+        "endpoint": subscription.endpoint,
+        "keys": subscription.keys,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "is_active": True
+    }
+    
+    # Check if already subscribed
+    existing = await db.push_subscriptions.find_one({"endpoint": subscription.endpoint})
+    if existing:
+        return {"message": "Already subscribed", "subscription_id": existing.get('id')}
+    
+    await db.push_subscriptions.insert_one(sub_record)
+    return {"message": "Subscribed to notifications", "subscription_id": sub_record["id"]}
+
+@api_router.delete("/push/unsubscribe")
+async def unsubscribe_from_push(endpoint: str):
+    """Unsubscribe from push notifications"""
+    await db.push_subscriptions.update_one(
+        {"endpoint": endpoint},
+        {"$set": {"is_active": False}}
+    )
+    return {"message": "Unsubscribed"}
+
+@api_router.get("/admin/push/subscribers")
+async def get_push_subscribers(admin: dict = Depends(get_admin_user)):
+    """Get count of push subscribers"""
+    count = await db.push_subscriptions.count_documents({"is_active": True})
+    return {"active_subscribers": count}
+
+@api_router.post("/admin/push/send")
+async def send_push_notification(notification: PushNotification, admin: dict = Depends(get_admin_user)):
+    """Queue a push notification to be sent"""
+    # Store notification for client-side polling (simpler than server-side push)
+    notif_record = {
+        "id": str(uuid.uuid4()),
+        **notification.model_dump(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "sent": False
+    }
+    await db.push_notifications.insert_one(notif_record)
+    return {"message": "Notification queued", "notification_id": notif_record["id"]}
+
+@api_router.get("/push/notifications")
+async def get_pending_notifications():
+    """Get recent notifications for client-side display"""
+    # Get notifications from last 24 hours
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+    notifications = await db.push_notifications.find(
+        {"created_at": {"$gt": cutoff}},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(10)
+    return notifications
+
 # Include router
 app.include_router(api_router)
 
