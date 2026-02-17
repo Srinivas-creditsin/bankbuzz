@@ -60,7 +60,17 @@ const AdminPage = () => {
     fetchCards();
     fetchArticles();
     fetchApplications();
+    fetchSubscribers();
   }, [user, navigate]);
+
+  const fetchSubscribers = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/newsletter`);
+      setSubscribers(response.data);
+    } catch (error) {
+      console.error('Failed to load subscribers', error);
+    }
+  };
 
   const fetchStats = async () => {
     try {
