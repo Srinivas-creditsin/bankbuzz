@@ -61,6 +61,7 @@ Build a credit card comparison website similar to creditcards.com, featuring Ind
 - [x] Export subscribers as CSV
 - [x] **Image Upload Feature** - Upload images for cards/articles
 - [x] **Media Library** - View, copy URL, delete uploaded files
+- [x] **Site Content Management** - Change homepage images, hero text, banner text, footer tagline from admin panel
 
 ### User Features
 - [x] Card Recommendation Wizard
