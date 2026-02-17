@@ -75,6 +75,7 @@ const Header = () => {
                       Admin
                     </Link>
                   )}
+                  <NotificationBell />
                   <Link to="/dashboard" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-dashboard">
                     <User className="h-5 w-5" />
                   </Link>
@@ -84,9 +85,12 @@ const Header = () => {
                   </button>
                 </>
               ) : (
-                <Link to="/login" className="btn-primary" data-testid="login-btn">
-                  Login
-                </Link>
+                <>
+                  <NotificationBell />
+                  <Link to="/login" className="btn-primary" data-testid="login-btn">
+                    Login
+                  </Link>
+                </>
               )}
             </div>
           </nav>
