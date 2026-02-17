@@ -29,6 +29,12 @@ const ApplicationFormModal = ({ card, isOpen, onClose }) => {
         monthly_salary: parseFloat(formData.monthly_salary)
       });
       
+      // Track application submission
+      axios.post(`${API}/analytics/track`, { 
+        event: 'application_submitted', 
+        card_id: card.id 
+      }).catch(() => {});
+      
       toast.success('Application submitted successfully! Bank will contact you soon.');
       setFormData({
         full_name: '',
