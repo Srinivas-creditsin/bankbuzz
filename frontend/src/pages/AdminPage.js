@@ -127,7 +127,28 @@ const AdminPage = () => {
     fetchArticles();
     fetchApplications();
     fetchSubscribers();
+    fetchMediaFiles();
   }, [user, loading, navigate]);
+
+  const fetchMediaFiles = async () => {
+    try {
+      const response = await axios.get(`${API}/uploads`);
+      setMediaFiles(response.data);
+    } catch (error) {
+      console.error('Failed to load media files', error);
+    }
+  };
+
+  const handleDeleteMedia = async (filename) => {
+    if (!window.confirm('Are you sure you want to delete this file?')) return;
+    try {
+      await axios.delete(`${API}/uploads/${filename}`);
+      toast.success('File deleted');
+      fetchMediaFiles();
+    } catch (error) {
+      toast.error('Failed to delete file');
+    }
+  };
 
   const fetchSubscribers = async () => {
     try {
