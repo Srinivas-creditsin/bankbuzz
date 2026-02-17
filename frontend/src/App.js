@@ -282,8 +282,8 @@ const HomePage = () => {
                   <Flame className="h-6 w-6 animate-pulse" />
                   <span className="bg-white text-red-600 px-3 py-1 rounded-full text-sm font-bold">LIMITED TIME</span>
                 </div>
-                <h3 className="text-3xl font-bold mb-2">Hot Deals on Credit Cards!</h3>
-                <p className="text-lg opacity-90">Get welcome bonuses worth up to ₹10,000</p>
+                <h3 className="text-3xl font-bold mb-2">{siteSettings.deals_banner_title || 'Hot Deals on Credit Cards!'}</h3>
+                <p className="text-lg opacity-90">{siteSettings.deals_banner_subtitle || 'Get welcome bonuses worth up to ₹10,000'}</p>
               </div>
               <button 
                 onClick={() => navigate('/deals')} 
