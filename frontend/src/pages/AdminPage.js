@@ -15,6 +15,7 @@ const AdminPage = () => {
   const [cards, setCards] = useState([]);
   const [articles, setArticles] = useState([]);
   const [applications, setApplications] = useState([]);
+  const [subscribers, setSubscribers] = useState([]);
   const [activeTab, setActiveTab] = useState('overview');
   const [showCardForm, setShowCardForm] = useState(false);
   const [editingCard, setEditingCard] = useState(null);
