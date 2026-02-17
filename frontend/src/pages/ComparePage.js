@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { Search, Plus, X, ArrowRight } from 'lucide-react';
+import { Search, Plus, X, ArrowRight, Brain, Loader2, FileText, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -12,6 +12,15 @@ const ComparePage = () => {
   const [selectedCards, setSelectedCards] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [showSearch, setShowSearch] = useState(false);
+  const [aiReport, setAiReport] = useState(null);
+  const [generatingReport, setGeneratingReport] = useState(false);
+  const [reportPreferences, setReportPreferences] = useState({
+    monthly_spend: 50000,
+    primary_use: 'general',
+    travel: false,
+    cashback: false,
+    rewards: true
+  });
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -39,10 +48,41 @@ const ComparePage = () => {
     setSelectedCards([...selectedCards, card]);
     setShowSearch(false);
     setSearchTerm('');
+    setAiReport(null);
   };
 
   const removeCard = (cardId) => {
     setSelectedCards(selectedCards.filter(c => c.id !== cardId));
+    setAiReport(null);
+  };
+
+  const generateAIReport = async () => {
+    if (selectedCards.length < 2) {
+      toast.error('Select at least 2 cards to generate a comparison report');
+      return;
+    }
+
+    setGeneratingReport(true);
+    setAiReport(null);
+
+    try {
+      const response = await axios.post(`${API}/ai/comparison-report`, {
+        card_ids: selectedCards.map(c => c.id),
+        user_preferences: {
+          travel: reportPreferences.travel,
+          cashback: reportPreferences.cashback,
+          rewards: reportPreferences.rewards
+        },
+        monthly_spend: reportPreferences.monthly_spend,
+        primary_use: reportPreferences.primary_use
+      });
+      setAiReport(response.data.report);
+      toast.success('AI comparison report generated!');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to generate report');
+    } finally {
+      setGeneratingReport(false);
+    }
   };
 
   const filteredCards = allCards.filter(card =>
