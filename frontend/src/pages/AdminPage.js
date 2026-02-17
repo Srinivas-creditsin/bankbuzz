@@ -972,20 +972,13 @@ const AdminPage = () => {
                         data-testid="article-read-time-input"
                       />
                     </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-2">Image URL *</label>
-                      <input
-                        type="url"
-                        value={articleFormData.image_url}
-                        onChange={(e) => setArticleFormData({ ...articleFormData, image_url: e.target.value })}
-                        className="w-full px-4 py-2 border border-slate-200 rounded-lg"
-                        placeholder="https://images.unsplash.com/..."
-                        required
-                        data-testid="article-image-url-input"
-                      />
-                    </div>
                   </div>
+
+                  <ImageUploader
+                    label="Article Image *"
+                    currentUrl={articleFormData.image_url}
+                    onUpload={(url) => setArticleFormData({ ...articleFormData, image_url: url })}
+                  />
 
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-2">Excerpt *</label>
