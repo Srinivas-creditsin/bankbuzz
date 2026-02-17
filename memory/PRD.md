@@ -138,8 +138,8 @@ Build a credit card comparison website similar to creditcards.com, featuring Ind
 ## Backlog / Future Tasks
 
 ### P1 - High Priority
-- [ ] Real-time deal expiry synchronization
-- [ ] Push notifications for deals
+- [x] ~~Real-time deal expiry synchronization~~ ✅ DONE (Live countdown timers, auto-refresh)
+- [x] ~~Push notifications for deals~~ ✅ DONE (Browser notifications, subscribe/unsubscribe, admin send)
 - [ ] Seasonal deal categories
 
 ### P2 - Medium Priority
@@ -150,7 +150,7 @@ Build a credit card comparison website similar to creditcards.com, featuring Ind
 ### P3 - Nice to Have
 - [x] ~~Social sharing for cards~~ ✅ DONE (WhatsApp, Facebook, X, LinkedIn, Telegram, Copy Link)
 - [x] ~~User activity analytics~~ ✅ DONE (Page views, card views, shares, comparisons, favorites, applications)
-- [ ] A/B testing for card recommendations
+- [x] ~~A/B testing for recommendations~~ ✅ DONE (Multiple algorithms: popularity, rewards, low_fee, balanced)
 
 ## Refactoring Tasks
 - [x] ~~Split AdminPage.js into smaller components~~ ✅ DONE (CardManager, ArticleManager, etc.)
