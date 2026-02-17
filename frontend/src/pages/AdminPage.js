@@ -80,6 +80,7 @@ const AdminPage = () => {
   const [articles, setArticles] = useState([]);
   const [applications, setApplications] = useState([]);
   const [subscribers, setSubscribers] = useState([]);
+  const [mediaFiles, setMediaFiles] = useState([]);
   const [activeTab, setActiveTab] = useState('overview');
   const [showCardForm, setShowCardForm] = useState(false);
   const [editingCard, setEditingCard] = useState(null);
