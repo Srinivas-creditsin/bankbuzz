@@ -126,6 +126,8 @@ const AdminPage = () => {
   const tabs = [
     { id: 'overview', label: 'Overview' },
     { id: 'analytics', label: 'Analytics' },
+    { id: 'deals', label: 'Deals & Notifications' },
+    { id: 'ab-testing', label: 'A/B Testing' },
     { id: 'cards', label: 'Credit Cards' },
     { id: 'articles', label: 'Articles' },
     { id: 'applications', label: 'Applications' },
