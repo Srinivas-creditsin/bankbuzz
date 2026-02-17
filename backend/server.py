@@ -910,12 +910,18 @@ async def get_analytics(admin: dict = Depends(get_admin_user), days: int = 30):
         card_id = e['card_id']
         card_view_counts[card_id] = card_view_counts.get(card_id, 0) + 1
     
-    # Get card names for top viewed
+    # Get card names for top viewed - Using bulk query to avoid N+1
     top_card_ids = sorted(card_view_counts.keys(), key=lambda x: card_view_counts[x], reverse=True)[:10]
+    top_cards_data = await db.credit_cards.find(
+        {"id": {"$in": top_card_ids}}, 
+        {"_id": 0, "id": 1, "name": 1, "bank": 1}
+    ).to_list(10)
+    card_map = {card['id']: card for card in top_cards_data}
+    
     top_cards = []
     for card_id in top_card_ids:
-        card = await db.credit_cards.find_one({"id": card_id}, {"_id": 0, "name": 1, "bank": 1})
-        if card:
+        if card_id in card_map:
+            card = card_map[card_id]
             top_cards.append({
                 "card_id": card_id,
                 "name": card.get('name', 'Unknown'),
