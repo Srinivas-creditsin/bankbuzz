@@ -1212,6 +1212,132 @@ const AdminPage = () => {
             </div>
           </div>
         )}
+
+        {activeTab === 'site-content' && (
+          <div data-testid="site-content-section">
+            <div className="bg-white rounded-xl shadow-sm p-6">
+              <div className="mb-6">
+                <h3 className="text-xl font-bold">Site Content Settings</h3>
+                <p className="text-sm text-slate-600 mt-1">Manage homepage images, text, and promotional banners</p>
+              </div>
+
+              <div className="space-y-8">
+                {/* Hero Section */}
+                <div className="border-b border-slate-200 pb-8">
+                  <h4 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <span className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600">1</span>
+                    Hero Section
+                  </h4>
+                  <div className="grid gap-4">
+                    <ImageUploader
+                      label="Hero Image (600x400 recommended)"
+                      currentUrl={siteSettings.hero_image || ''}
+                      onUpload={(url) => updateSiteSetting('hero_image', url)}
+                    />
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">Hero Title</label>
+                      <input
+                        type="text"
+                        value={siteSettings.hero_title || ''}
+                        onChange={(e) => setSiteSettings(prev => ({ ...prev, hero_title: e.target.value }))}
+                        onBlur={(e) => updateSiteSetting('hero_title', e.target.value)}
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg"
+                        placeholder="Find Your Perfect Credit Card"
+                        data-testid="hero-title-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">Hero Subtitle</label>
+                      <textarea
+                        value={siteSettings.hero_subtitle || ''}
+                        onChange={(e) => setSiteSettings(prev => ({ ...prev, hero_subtitle: e.target.value }))}
+                        onBlur={(e) => updateSiteSetting('hero_subtitle', e.target.value)}
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg"
+                        rows="2"
+                        placeholder="Compare top credit cards in India..."
+                        data-testid="hero-subtitle-input"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Deals Banner Section */}
+                <div className="border-b border-slate-200 pb-8">
+                  <h4 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <span className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center text-orange-600">2</span>
+                    Hot Deals Banner
+                  </h4>
+                  <div className="grid gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">Banner Title</label>
+                      <input
+                        type="text"
+                        value={siteSettings.deals_banner_title || ''}
+                        onChange={(e) => setSiteSettings(prev => ({ ...prev, deals_banner_title: e.target.value }))}
+                        onBlur={(e) => updateSiteSetting('deals_banner_title', e.target.value)}
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg"
+                        placeholder="Hot Deals on Credit Cards!"
+                        data-testid="deals-banner-title-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">Banner Subtitle</label>
+                      <input
+                        type="text"
+                        value={siteSettings.deals_banner_subtitle || ''}
+                        onChange={(e) => setSiteSettings(prev => ({ ...prev, deals_banner_subtitle: e.target.value }))}
+                        onBlur={(e) => updateSiteSetting('deals_banner_subtitle', e.target.value)}
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg"
+                        placeholder="Get welcome bonuses worth up to ₹10,000"
+                        data-testid="deals-banner-subtitle-input"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Promotional Images */}
+                <div className="border-b border-slate-200 pb-8">
+                  <h4 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <span className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">3</span>
+                    Promotional Images (Optional)
+                  </h4>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <ImageUploader
+                      label="Promo Image 1"
+                      currentUrl={siteSettings.promo_image_1 || ''}
+                      onUpload={(url) => updateSiteSetting('promo_image_1', url)}
+                    />
+                    <ImageUploader
+                      label="Promo Image 2"
+                      currentUrl={siteSettings.promo_image_2 || ''}
+                      onUpload={(url) => updateSiteSetting('promo_image_2', url)}
+                    />
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div>
+                  <h4 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-600">4</span>
+                    Footer Settings
+                  </h4>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-2">Footer Tagline</label>
+                    <input
+                      type="text"
+                      value={siteSettings.footer_tagline || ''}
+                      onChange={(e) => setSiteSettings(prev => ({ ...prev, footer_tagline: e.target.value }))}
+                      onBlur={(e) => updateSiteSetting('footer_tagline', e.target.value)}
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg"
+                      placeholder="Your trusted guide to finding the perfect credit card in India."
+                      data-testid="footer-tagline-input"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
