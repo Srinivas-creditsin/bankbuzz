@@ -879,11 +879,12 @@ async def get_analytics(admin: dict = Depends(get_admin_user), days: int = 30):
     """Get analytics summary for admin dashboard"""
     cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
     
-    # Get all events from the period
+    # Get events from the period with reasonable limit
+    MAX_EVENTS = 5000
     events = await db.analytics.find(
         {"timestamp": {"$gte": cutoff_date}},
         {"_id": 0}
-    ).to_list(10000)
+    ).sort("timestamp", -1).limit(MAX_EVENTS).to_list(MAX_EVENTS)
     
     # Calculate summary stats
     summary = {
