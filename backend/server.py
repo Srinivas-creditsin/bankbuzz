@@ -842,6 +842,111 @@ Generate a comprehensive comparison report in JSON format."""
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Report generation failed: {str(e)}")
 
+# ==================== USER ACTIVITY ANALYTICS ====================
+
+class AnalyticsEvent(BaseModel):
+    event: str  # page_view, card_view, card_shared, comparison, favorite_added, application_submitted
+    card_id: Optional[str] = None
+    page: Optional[str] = None
+    method: Optional[str] = None
+    extra_data: Optional[dict] = None
+
+@api_router.post("/analytics/track")
+async def track_analytics(event: AnalyticsEvent, request: Request):
+    """Track user activity for analytics"""
+    try:
+        # Get user agent and IP for anonymous tracking
+        user_agent = request.headers.get('user-agent', 'unknown')
+        
+        analytics_record = {
+            "id": str(uuid.uuid4()),
+            "event": event.event,
+            "card_id": event.card_id,
+            "page": event.page,
+            "method": event.method,
+            "extra_data": event.extra_data,
+            "user_agent": user_agent,
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }
+        await db.analytics.insert_one(analytics_record)
+        return {"status": "tracked"}
+    except Exception as e:
+        # Don't fail silently but also don't block the user
+        return {"status": "error", "message": str(e)}
+
+@api_router.get("/admin/analytics")
+async def get_analytics(admin: dict = Depends(get_admin_user), days: int = 30):
+    """Get analytics summary for admin dashboard"""
+    cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    
+    # Get all events from the period
+    events = await db.analytics.find(
+        {"timestamp": {"$gte": cutoff_date}},
+        {"_id": 0}
+    ).to_list(10000)
+    
+    # Calculate summary stats
+    summary = {
+        "total_events": len(events),
+        "page_views": len([e for e in events if e['event'] == 'page_view']),
+        "card_views": len([e for e in events if e['event'] == 'card_view']),
+        "shares": len([e for e in events if e['event'] == 'card_shared']),
+        "comparisons": len([e for e in events if e['event'] == 'comparison']),
+        "favorites": len([e for e in events if e['event'] == 'favorite_added']),
+        "applications": len([e for e in events if e['event'] == 'application_submitted'])
+    }
+    
+    # Get share breakdown by platform
+    share_events = [e for e in events if e['event'] == 'card_shared']
+    share_breakdown = {}
+    for e in share_events:
+        method = e.get('method', 'unknown')
+        share_breakdown[method] = share_breakdown.get(method, 0) + 1
+    
+    # Get top viewed cards
+    card_views = [e for e in events if e['event'] == 'card_view' and e.get('card_id')]
+    card_view_counts = {}
+    for e in card_views:
+        card_id = e['card_id']
+        card_view_counts[card_id] = card_view_counts.get(card_id, 0) + 1
+    
+    # Get card names for top viewed
+    top_card_ids = sorted(card_view_counts.keys(), key=lambda x: card_view_counts[x], reverse=True)[:10]
+    top_cards = []
+    for card_id in top_card_ids:
+        card = await db.credit_cards.find_one({"id": card_id}, {"_id": 0, "name": 1, "bank": 1})
+        if card:
+            top_cards.append({
+                "card_id": card_id,
+                "name": card.get('name', 'Unknown'),
+                "bank": card.get('bank', 'Unknown'),
+                "views": card_view_counts[card_id]
+            })
+    
+    # Daily breakdown
+    daily_stats = {}
+    for e in events:
+        date = e['timestamp'][:10]  # Get just the date part
+        if date not in daily_stats:
+            daily_stats[date] = {"page_views": 0, "card_views": 0, "shares": 0, "applications": 0}
+        
+        if e['event'] == 'page_view':
+            daily_stats[date]['page_views'] += 1
+        elif e['event'] == 'card_view':
+            daily_stats[date]['card_views'] += 1
+        elif e['event'] == 'card_shared':
+            daily_stats[date]['shares'] += 1
+        elif e['event'] == 'application_submitted':
+            daily_stats[date]['applications'] += 1
+    
+    return {
+        "summary": summary,
+        "share_breakdown": share_breakdown,
+        "top_cards": top_cards,
+        "daily_stats": daily_stats,
+        "period_days": days
+    }
+
 # Include router
 app.include_router(api_router)
 
