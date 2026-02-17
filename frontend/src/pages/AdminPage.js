@@ -211,6 +211,11 @@ const AdminPage = () => {
           </div>
         )}
 
+        {/* Analytics Tab */}
+        {activeTab === 'analytics' && (
+          <AnalyticsDashboard />
+        )}
+
         {/* Other Tabs */}
         {activeTab === 'cards' && (
           <CardManager cards={cards} onRefresh={fetchCards} onStatsRefresh={fetchStats} />
