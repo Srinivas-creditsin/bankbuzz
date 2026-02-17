@@ -12,6 +12,7 @@ import SubscribersManager from '../components/admin/SubscribersManager';
 import MediaLibrary from '../components/admin/MediaLibrary';
 import SiteContentManager from '../components/admin/SiteContentManager';
 import ApplicationsManager from '../components/admin/ApplicationsManager';
+import AnalyticsDashboard from '../components/admin/AnalyticsDashboard';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
