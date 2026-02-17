@@ -260,6 +260,167 @@ const ComparePage = () => {
                 </tr>
               </tbody>
             </table>
+
+            {/* AI Report Generator */}
+            {selectedCards.length >= 2 && (
+              <div className="p-6 border-t border-slate-200" data-testid="ai-report-section">
+                <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl p-6">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-full flex items-center justify-center">
+                      <Brain className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900">AI-Powered Comparison Report</h3>
+                      <p className="text-sm text-slate-600">Get personalized insights powered by AI</p>
+                    </div>
+                  </div>
+
+                  {/* Preferences */}
+                  <div className="grid md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1">Monthly Spend</label>
+                      <select
+                        value={reportPreferences.monthly_spend}
+                        onChange={(e) => setReportPreferences({...reportPreferences, monthly_spend: parseInt(e.target.value)})}
+                        className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
+                      >
+                        <option value={25000}>₹25,000</option>
+                        <option value={50000}>₹50,000</option>
+                        <option value={100000}>₹1,00,000</option>
+                        <option value={200000}>₹2,00,000+</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1">Primary Use</label>
+                      <select
+                        value={reportPreferences.primary_use}
+                        onChange={(e) => setReportPreferences({...reportPreferences, primary_use: e.target.value})}
+                        className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
+                      >
+                        <option value="general">General</option>
+                        <option value="travel">Travel</option>
+                        <option value="shopping">Shopping</option>
+                        <option value="fuel">Fuel</option>
+                        <option value="dining">Dining</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1">Preferences</label>
+                      <div className="flex gap-2 flex-wrap">
+                        {['travel', 'cashback', 'rewards'].map(pref => (
+                          <label key={pref} className="flex items-center gap-1 text-sm">
+                            <input
+                              type="checkbox"
+                              checked={reportPreferences[pref]}
+                              onChange={(e) => setReportPreferences({...reportPreferences, [pref]: e.target.checked})}
+                              className="rounded"
+                            />
+                            {pref.charAt(0).toUpperCase() + pref.slice(1)}
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={generateAIReport}
+                    disabled={generatingReport}
+                    className="w-full bg-gradient-to-r from-purple-500 to-indigo-600 text-white py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                    data-testid="generate-report-btn"
+                  >
+                    {generatingReport ? (
+                      <>
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        Generating AI Report...
+                      </>
+                    ) : (
+                      <>
+                        <FileText className="h-5 w-5" />
+                        Generate AI Comparison Report
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* AI Report Display */}
+        {aiReport && (
+          <div className="mt-8 bg-white rounded-xl shadow-sm p-6" data-testid="ai-report-display">
+            <div className="flex items-center gap-3 mb-6">
+              <Brain className="h-6 w-6 text-purple-600" />
+              <h2 className="text-2xl font-bold text-slate-900">AI Comparison Report</h2>
+            </div>
+
+            {/* Summary */}
+            {aiReport.summary && (
+              <div className="mb-6 p-4 bg-purple-50 rounded-xl">
+                <h3 className="font-semibold mb-2">Summary</h3>
+                <p className="text-slate-700">{aiReport.summary}</p>
+              </div>
+            )}
+
+            {/* Recommendation */}
+            {aiReport.recommendation && (
+              <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+                <h3 className="font-semibold text-emerald-800 mb-2 flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5" />
+                  Our Recommendation
+                </h3>
+                <p className="text-emerald-700">{aiReport.recommendation}</p>
+              </div>
+            )}
+
+            {/* Card Analyses */}
+            {aiReport.card_analyses && Array.isArray(aiReport.card_analyses) && (
+              <div className="mb-6">
+                <h3 className="font-semibold mb-4">Card-by-Card Analysis</h3>
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {aiReport.card_analyses.map((analysis, i) => (
+                    <div key={i} className="border border-slate-200 rounded-xl p-4">
+                      <h4 className="font-semibold mb-2">{analysis.card_name || `Card ${i+1}`}</h4>
+                      {analysis.pros && (
+                        <div className="mb-2">
+                          <p className="text-sm font-medium text-emerald-600">Pros:</p>
+                          <ul className="text-sm text-slate-600 list-disc ml-4">
+                            {(Array.isArray(analysis.pros) ? analysis.pros : [analysis.pros]).map((pro, j) => (
+                              <li key={j}>{pro}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {analysis.cons && (
+                        <div>
+                          <p className="text-sm font-medium text-red-600">Cons:</p>
+                          <ul className="text-sm text-slate-600 list-disc ml-4">
+                            {(Array.isArray(analysis.cons) ? analysis.cons : [analysis.cons]).map((con, j) => (
+                              <li key={j}>{con}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Final Verdict */}
+            {aiReport.final_verdict && (
+              <div className="p-4 bg-slate-100 rounded-xl">
+                <h3 className="font-semibold mb-2">Final Verdict</h3>
+                <p className="text-slate-700">{aiReport.final_verdict}</p>
+              </div>
+            )}
+
+            {/* Raw report fallback */}
+            {aiReport.raw_report && (
+              <div className="prose prose-sm max-w-none">
+                <p className="whitespace-pre-wrap text-slate-600">{aiReport.raw_report}</p>
+              </div>
+            )}
           </div>
         )}
       </div>
