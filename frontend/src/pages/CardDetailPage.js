@@ -163,6 +163,12 @@ const CardDetailPage = () => {
       } else {
         await axios.post(`${API}/favorites/${cardId}`);
         toast.success('Added to favorites');
+        // Track favorite add
+        axios.post(`${API}/analytics/track`, { event: 'favorite_added', card_id: cardId }).catch(() => {});
+      }
+      } else {
+        await axios.post(`${API}/favorites/${cardId}`);
+        toast.success('Added to favorites');
       }
       setIsFavorite(!isFavorite);
     } catch (error) {
