@@ -100,12 +100,17 @@ Build a credit card comparison website similar to creditcards.com, featuring Ind
 - `POST /api/upload` - Upload image file
 - `GET /api/uploads` - List uploaded files
 - `DELETE /api/uploads/{filename}` - Delete file
+- `GET /api/admin/site-settings` - Get site settings
+- `PUT /api/admin/site-settings` - Update site setting
 - `POST /api/cards` - Create card
 - `PUT /api/cards/{id}` - Update card
 - `DELETE /api/cards/{id}` - Delete card
 - `POST /api/articles` - Create article
 - `PUT /api/articles/{id}` - Update article
 - `DELETE /api/articles/{id}` - Delete article
+
+### Public Site Settings
+- `GET /api/site-settings` - Get site settings (for frontend)
 
 ## Database Collections
 - `users` - User accounts
