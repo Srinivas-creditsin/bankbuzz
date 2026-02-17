@@ -1004,8 +1004,8 @@ const AdminPage = () => {
             <div className="bg-white rounded-xl shadow-sm p-6">
               <div className="flex justify-between items-center mb-6">
                 <div>
-                  <h3 className="text-xl font-bold">Newsletter Subscribers</h3>
-                  <p className="text-sm text-slate-600 mt-1">Export emails for bulk email campaigns</p>
+                  <h3 className="text-xl font-bold">Newsletter Subscribers ({subscribers.length})</h3>
+                  <p className="text-sm text-slate-600 mt-1">Manage and export subscriber emails</p>
                 </div>
                 <button
                   onClick={exportNewsletterEmails}
@@ -1016,37 +1016,54 @@ const AdminPage = () => {
                 </button>
               </div>
 
+              {subscribers.length === 0 ? (
+                <div className="text-center py-12">
+                  <p className="text-slate-600 mb-2">No subscribers yet</p>
+                  <p className="text-sm text-slate-500">Subscribers will appear here when users sign up for the newsletter</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto mb-6">
+                  <table className="w-full" data-testid="subscribers-table">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50">
+                        <th className="text-left p-4 font-semibold">#</th>
+                        <th className="text-left p-4 font-semibold">Email</th>
+                        <th className="text-left p-4 font-semibold">Name</th>
+                        <th className="text-left p-4 font-semibold">Subscribed Date</th>
+                        <th className="text-left p-4 font-semibold">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {subscribers.map((sub, index) => (
+                        <tr key={sub.id} className="border-b border-slate-100 hover:bg-slate-50" data-testid={`subscriber-row-${sub.id}`}>
+                          <td className="p-4 text-slate-600">{index + 1}</td>
+                          <td className="p-4 font-medium">{sub.email}</td>
+                          <td className="p-4 text-slate-600">{sub.name || '-'}</td>
+                          <td className="p-4 text-slate-600">
+                            {new Date(sub.subscribed_at).toLocaleDateString()}
+                          </td>
+                          <td className="p-4">
+                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                              sub.active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                            }`}>
+                              {sub.active ? 'Active' : 'Inactive'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                <h4 className="font-semibold text-blue-900 mb-2">📧 Bulk Email Options:</h4>
+                <h4 className="font-semibold text-blue-900 mb-2">Bulk Email Options:</h4>
                 <ul className="text-sm text-blue-800 space-y-1">
                   <li>• <strong>Mailchimp:</strong> Import CSV and send campaigns (Free tier: 500 contacts)</li>
                   <li>• <strong>SendGrid:</strong> Upload contacts and create email templates (Free: 100 emails/day)</li>
                   <li>• <strong>Gmail:</strong> Use BCC for small lists (max 100 recipients)</li>
                   <li>• <strong>Resend:</strong> Developer-friendly email API (Free: 100 emails/day)</li>
                 </ul>
-              </div>
-
-              <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4 mb-6">
-                <h4 className="font-semibold text-emerald-900 mb-2">🚀 How to Send Bulk Emails:</h4>
-                <ol className="text-sm text-emerald-800 space-y-2 list-decimal ml-5">
-                  <li>Click "Export Email List" button above</li>
-                  <li>Download CSV file with all subscriber emails</li>
-                  <li>Go to Mailchimp/SendGrid and create account</li>
-                  <li>Import CSV file to your email platform</li>
-                  <li>Create email campaign with your content</li>
-                  <li>Send to all subscribers!</li>
-                </ol>
-              </div>
-
-              <div className="overflow-x-auto">
-                <iframe
-                  src="about:blank"
-                  id="newsletter-preview"
-                  style={{display: 'none'}}
-                />
-                <div className="text-center py-8 text-slate-600">
-                  Click "Export Email List" to download all subscriber emails as CSV file
-                </div>
               </div>
             </div>
           </div>
