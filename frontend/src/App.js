@@ -55,6 +55,10 @@ const Header = () => {
             <Link to="/compare" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-compare">
               Compare
             </Link>
+            <Link to="/credit-score" className="text-slate-600 hover:text-slate-900 font-medium transition-colors flex items-center gap-1" data-testid="nav-credit-score">
+              <Sparkles className="h-4 w-4 text-purple-500" />
+              Credit Score
+            </Link>
             <Link to="/articles" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-articles">
               Learn
             </Link>
