@@ -42,52 +42,49 @@ const Header = () => {
             <span className="text-2xl font-bold text-slate-900">BankBuzz</span>
           </Link>
 
-          <nav className="hidden md:flex items-center space-x-8">
-            <Link to="/cards" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-cards">
+          <nav className="hidden md:flex items-center space-x-6">
+            <Link to="/cards" className="text-slate-600 hover:text-slate-900 font-medium transition-colors text-sm" data-testid="nav-cards">
               Credit Cards
             </Link>
-            <Link to="/deals" className="text-slate-600 hover:text-slate-900 font-medium transition-colors flex items-center gap-1" data-testid="nav-deals">
-              <Flame className="h-4 w-4 text-orange-500" />
+            <Link to="/deals" className="text-slate-600 hover:text-slate-900 font-medium transition-colors text-sm" data-testid="nav-deals">
               Hot Deals
             </Link>
-            <Link to="/bank-offers" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-bank-offers">
+            <Link to="/bank-offers" className="text-slate-600 hover:text-slate-900 font-medium transition-colors text-sm" data-testid="nav-bank-offers">
               Bank Offers
             </Link>
-            <Link to="/compare" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-compare">
+            <Link to="/compare" className="text-slate-600 hover:text-slate-900 font-medium transition-colors text-sm" data-testid="nav-compare">
               Compare
             </Link>
-            <Link to="/credit-score" className="text-slate-600 hover:text-slate-900 font-medium transition-colors flex items-center gap-1" data-testid="nav-credit-score">
-              <Sparkles className="h-4 w-4 text-purple-500" />
+            <Link to="/credit-score" className="text-slate-600 hover:text-slate-900 font-medium transition-colors text-sm" data-testid="nav-credit-score">
               Credit Score
             </Link>
-            <Link to="/articles" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-articles">
+            <Link to="/articles" className="text-slate-600 hover:text-slate-900 font-medium transition-colors text-sm" data-testid="nav-articles">
               Learn
             </Link>
             
-            <div className="flex items-center gap-8 ml-4">
+            <div className="flex items-center gap-4 ml-2 pl-4 border-l border-slate-200">
               {user ? (
                 <>
-                  <Link to="/tracker" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-tracker">
+                  <Link to="/tracker" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-tracker" title="Application Tracker">
                     <ListChecks className="h-5 w-5" />
                   </Link>
                   {user.is_admin && (
-                    <Link to="/admin" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-admin">
+                    <Link to="/admin" className="text-slate-600 hover:text-slate-900 font-medium transition-colors text-sm" data-testid="nav-admin">
                       Admin
                     </Link>
                   )}
                   <NotificationBell />
-                  <Link to="/dashboard" className="text-slate-600 hover:text-slate-900 font-medium transition-colors" data-testid="nav-dashboard">
+                  <Link to="/dashboard" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-dashboard" title="Dashboard">
                     <User className="h-5 w-5" />
                   </Link>
-                  <button onClick={logout} className="btn-outline" data-testid="logout-btn">
-                    <LogOut className="h-4 w-4 inline mr-1" />
+                  <button onClick={logout} className="btn-outline text-sm py-1.5 px-3" data-testid="logout-btn">
                     Logout
                   </button>
                 </>
               ) : (
                 <>
                   <NotificationBell />
-                  <Link to="/login" className="btn-primary" data-testid="login-btn">
+                  <Link to="/login" className="btn-primary text-sm py-1.5 px-4" data-testid="login-btn">
                     Login
                   </Link>
                 </>
