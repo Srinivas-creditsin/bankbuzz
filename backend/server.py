@@ -673,6 +673,175 @@ async def get_admin_site_settings(admin: dict = Depends(get_admin_user)):
     
     return result
 
+# ==================== AI-POWERED FEATURES ====================
+
+EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
+
+class CreditScoreInput(BaseModel):
+    age: int
+    monthly_income: float
+    existing_loans: int = 0
+    credit_cards_count: int = 0
+    payment_history: str  # "excellent", "good", "fair", "poor"
+    employment_type: str  # "salaried", "self-employed", "business"
+    years_employed: int = 0
+    existing_emi: float = 0
+
+class ComparisonReportInput(BaseModel):
+    card_ids: List[str]
+    user_preferences: Optional[dict] = None  # {"travel": true, "cashback": true, "rewards": true}
+    monthly_spend: Optional[float] = 50000
+    primary_use: Optional[str] = "general"  # "travel", "shopping", "fuel", "dining", "general"
+
+@api_router.post("/ai/credit-score-check")
+async def check_credit_score(data: CreditScoreInput):
+    """AI-powered credit score estimation and analysis"""
+    if not EMERGENT_LLM_KEY:
+        raise HTTPException(status_code=500, detail="AI service not configured")
+    
+    try:
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"credit-score-{uuid.uuid4()}",
+            system_message="""You are an expert Indian credit score analyst. Based on the user's financial profile, provide:
+1. An estimated credit score range (300-900, following CIBIL scale)
+2. Credit score category (Poor: 300-549, Fair: 550-649, Good: 650-749, Excellent: 750-900)
+3. Key factors affecting the score
+4. 3-4 specific recommendations to improve the score
+5. Which types of credit cards they may qualify for
+
+Be realistic and helpful. Format your response as JSON with keys: estimated_score_range, category, factors, recommendations, eligible_card_types"""
+        ).with_model("openai", "gpt-5.2")
+        
+        prompt = f"""Analyze this financial profile and estimate credit score:
+- Age: {data.age} years
+- Monthly Income: ₹{data.monthly_income:,.0f}
+- Existing Loans: {data.existing_loans}
+- Credit Cards Owned: {data.credit_cards_count}
+- Payment History: {data.payment_history}
+- Employment Type: {data.employment_type}
+- Years Employed: {data.years_employed}
+- Monthly EMI Obligations: ₹{data.existing_emi:,.0f}
+
+Provide a detailed credit score analysis in JSON format."""
+
+        user_message = UserMessage(text=prompt)
+        response = await chat.send_message(user_message)
+        
+        # Try to parse JSON from response
+        import json
+        try:
+            # Extract JSON from response
+            response_text = response.strip()
+            if "```json" in response_text:
+                response_text = response_text.split("```json")[1].split("```")[0]
+            elif "```" in response_text:
+                response_text = response_text.split("```")[1].split("```")[0]
+            
+            analysis = json.loads(response_text)
+        except:
+            # If JSON parsing fails, return raw response
+            analysis = {"raw_analysis": response}
+        
+        # Store the analysis
+        analysis_record = {
+            "id": str(uuid.uuid4()),
+            "input_data": data.model_dump(),
+            "analysis": analysis,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.credit_score_analyses.insert_one(analysis_record)
+        
+        return {"analysis": analysis, "analysis_id": analysis_record["id"]}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"AI analysis failed: {str(e)}")
+
+@api_router.post("/ai/comparison-report")
+async def generate_comparison_report(data: ComparisonReportInput):
+    """Generate AI-powered personalized card comparison report"""
+    if not EMERGENT_LLM_KEY:
+        raise HTTPException(status_code=500, detail="AI service not configured")
+    
+    # Fetch the cards being compared
+    cards = await db.credit_cards.find({"id": {"$in": data.card_ids}}, {"_id": 0}).to_list(10)
+    
+    if not cards:
+        raise HTTPException(status_code=404, detail="No cards found for comparison")
+    
+    try:
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"comparison-{uuid.uuid4()}",
+            system_message="""You are an expert Indian credit card advisor. Generate a personalized comparison report that helps users make informed decisions. 
+Analyze the cards objectively and provide:
+1. A summary comparison table
+2. Best card recommendation based on user preferences
+3. Pros and cons of each card
+4. Value analysis (rewards earned vs annual fee)
+5. Final recommendation with reasoning
+
+Be specific about Indian market conditions and benefits. Format as JSON with keys: summary, recommendation, card_analyses (array), value_comparison, final_verdict"""
+        ).with_model("openai", "gpt-5.2")
+        
+        cards_info = "\n\n".join([
+            f"""Card {i+1}: {card['name']} by {card['bank']}
+- Annual Fee: ₹{card['annual_fee']:,}
+- Joining Fee: ₹{card['joining_fee']:,}
+- Rewards Type: {card['rewards_type']}
+- Rewards Rate: {card['rewards_rate']}
+- Welcome Bonus: {card['welcome_bonus']}
+- Benefits: {', '.join(card.get('benefits', [])[:5])}
+- Card Type: {card['card_type']}"""
+            for i, card in enumerate(cards)
+        ])
+        
+        preferences = data.user_preferences or {}
+        pref_text = ", ".join([k for k, v in preferences.items() if v]) if preferences else "general use"
+        
+        prompt = f"""Compare these credit cards for a user with:
+- Monthly Spend: ₹{data.monthly_spend:,.0f}
+- Primary Use: {data.primary_use}
+- Preferences: {pref_text}
+
+Cards to compare:
+{cards_info}
+
+Generate a comprehensive comparison report in JSON format."""
+
+        user_message = UserMessage(text=prompt)
+        response = await chat.send_message(user_message)
+        
+        # Try to parse JSON from response
+        import json
+        try:
+            response_text = response.strip()
+            if "```json" in response_text:
+                response_text = response_text.split("```json")[1].split("```")[0]
+            elif "```" in response_text:
+                response_text = response_text.split("```")[1].split("```")[0]
+            
+            report = json.loads(response_text)
+        except:
+            report = {"raw_report": response}
+        
+        # Store the report
+        report_record = {
+            "id": str(uuid.uuid4()),
+            "card_ids": data.card_ids,
+            "user_preferences": data.user_preferences,
+            "monthly_spend": data.monthly_spend,
+            "primary_use": data.primary_use,
+            "report": report,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.comparison_reports.insert_one(report_record)
+        
+        return {"report": report, "report_id": report_record["id"], "cards_compared": len(cards)}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Report generation failed: {str(e)}")
+
 # Include router
 app.include_router(api_router)
 
