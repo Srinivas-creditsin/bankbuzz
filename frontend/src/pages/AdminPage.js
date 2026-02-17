@@ -652,21 +652,13 @@ const AdminPage = () => {
                         data-testid="card-apply-url-input"
                       />
                     </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-2">
-                        Image URL *
-                      </label>
-                      <input
-                        type="url"
-                        value={cardFormData.image_url}
-                        onChange={(e) => setCardFormData({ ...cardFormData, image_url: e.target.value })}
-                        className="w-full px-4 py-2 border border-slate-200 rounded-lg"
-                        required
-                        data-testid="card-image-url-input"
-                      />
-                    </div>
                   </div>
+
+                  <ImageUploader
+                    label="Card Image *"
+                    currentUrl={cardFormData.image_url}
+                    onUpload={(url) => setCardFormData({ ...cardFormData, image_url: url })}
+                  />
 
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-2">
