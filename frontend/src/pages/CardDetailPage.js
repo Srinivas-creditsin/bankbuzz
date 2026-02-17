@@ -215,13 +215,16 @@ const CardDetailPage = () => {
                 </h1>
                 <p className="text-xl text-slate-600">{card.bank}</p>
               </div>
-              <button
-                onClick={toggleFavorite}
-                className="p-3 hover:bg-slate-100 rounded-full transition-colors"
-                data-testid="favorite-btn"
-              >
-                <Heart className={`h-6 w-6 ${isFavorite ? 'fill-red-500 text-red-500' : 'text-slate-400'}`} />
-              </button>
+              <div className="flex items-center gap-2">
+                <SocialShare card={card} />
+                <button
+                  onClick={toggleFavorite}
+                  className="p-3 hover:bg-slate-100 rounded-full transition-colors"
+                  data-testid="favorite-btn"
+                >
+                  <Heart className={`h-6 w-6 ${isFavorite ? 'fill-red-500 text-red-500' : 'text-slate-400'}`} />
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-4 mb-6">
