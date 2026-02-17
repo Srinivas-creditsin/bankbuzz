@@ -620,6 +620,58 @@ async def delete_upload(filename: str, admin: dict = Depends(get_admin_user)):
     file_path.unlink()
     return {"message": "File deleted successfully"}
 
+# ==================== SITE SETTINGS ====================
+
+class SiteSettingUpdate(BaseModel):
+    key: str
+    value: str
+
+# Default site settings
+DEFAULT_SITE_SETTINGS = {
+    "hero_image": "https://images.unsplash.com/photo-1715865171871-e02c0b656825?w=600&h=400&fit=crop&q=80",
+    "hero_title": "Find Your Perfect Credit Card",
+    "hero_subtitle": "Compare top credit cards in India. Get rewards, cashback, and exclusive benefits tailored to your lifestyle.",
+    "deals_banner_title": "Hot Deals on Credit Cards!",
+    "deals_banner_subtitle": "Get welcome bonuses worth up to ₹10,000",
+    "promo_image_1": "",
+    "promo_image_2": "",
+    "footer_tagline": "Your trusted guide to finding the perfect credit card in India."
+}
+
+@api_router.get("/site-settings")
+async def get_site_settings():
+    """Get all site settings (public endpoint for frontend)"""
+    settings = await db.site_settings.find({}, {"_id": 0}).to_list(100)
+    
+    # Create a dict from stored settings
+    result = dict(DEFAULT_SITE_SETTINGS)  # Start with defaults
+    for setting in settings:
+        result[setting['key']] = setting['value']
+    
+    return result
+
+@api_router.put("/admin/site-settings")
+async def update_site_setting(setting: SiteSettingUpdate, admin: dict = Depends(get_admin_user)):
+    """Update a site setting"""
+    await db.site_settings.update_one(
+        {"key": setting.key},
+        {"$set": {"key": setting.key, "value": setting.value}},
+        upsert=True
+    )
+    return {"message": f"Setting '{setting.key}' updated successfully"}
+
+@api_router.get("/admin/site-settings")
+async def get_admin_site_settings(admin: dict = Depends(get_admin_user)):
+    """Get all site settings for admin (includes all keys even if not set)"""
+    settings = await db.site_settings.find({}, {"_id": 0}).to_list(100)
+    
+    # Create a dict from stored settings
+    result = dict(DEFAULT_SITE_SETTINGS)
+    for setting in settings:
+        result[setting['key']] = setting['value']
+    
+    return result
+
 # Include router
 app.include_router(api_router)
 
