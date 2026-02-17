@@ -220,6 +220,16 @@ const AdminPage = () => {
           <AnalyticsDashboard />
         )}
 
+        {/* Deals & Notifications Tab */}
+        {activeTab === 'deals' && (
+          <DealsManager />
+        )}
+
+        {/* A/B Testing Tab */}
+        {activeTab === 'ab-testing' && (
+          <ABTestingManager />
+        )}
+
         {/* Other Tabs */}
         {activeTab === 'cards' && (
           <CardManager cards={cards} onRefresh={fetchCards} onStatsRefresh={fetchStats} />
