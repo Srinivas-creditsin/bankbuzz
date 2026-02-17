@@ -22,6 +22,7 @@ import BankOffersPage from "./pages/BankOffersPage";
 import ApplicationTrackerPage from "./pages/ApplicationTrackerPage";
 import CardRecommendationWizard from "./pages/CardRecommendationWizard";
 import CreditScoreCheckerPage from "./pages/CreditScoreCheckerPage";
+import { NotificationBell } from "./components/PushNotifications";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
