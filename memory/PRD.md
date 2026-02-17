@@ -148,8 +148,8 @@ Build a credit card comparison website similar to creditcards.com, featuring Ind
 - [ ] Email integration for bulk newsletters
 
 ### P3 - Nice to Have
-- [ ] Social sharing for cards
-- [ ] User activity analytics
+- [x] ~~Social sharing for cards~~ ✅ DONE (WhatsApp, Facebook, X, LinkedIn, Telegram, Copy Link)
+- [x] ~~User activity analytics~~ ✅ DONE (Page views, card views, shares, comparisons, favorites, applications)
 - [ ] A/B testing for card recommendations
 
 ## Refactoring Tasks
