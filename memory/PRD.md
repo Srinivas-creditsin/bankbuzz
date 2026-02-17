@@ -52,6 +52,10 @@ Build a credit card comparison website similar to creditcards.com, featuring Ind
 - [x] Card comparison tool
 - [x] Article/blog system
 
+### AI-Powered Features
+- [x] **AI Credit Score Checker** - GPT-5.2 powered credit score estimation with personalized recommendations
+- [x] **AI Comparison Reports** - Personalized card comparison analysis based on user spending patterns
+
 ### Admin Panel
 - [x] Dashboard with stats overview
 - [x] Credit Card CRUD (Create/Read/Update/Delete)
@@ -62,6 +66,7 @@ Build a credit card comparison website similar to creditcards.com, featuring Ind
 - [x] **Image Upload Feature** - Upload images for cards/articles
 - [x] **Media Library** - View, copy URL, delete uploaded files
 - [x] **Site Content Management** - Change homepage images, hero text, banner text, footer tagline from admin panel
+- [x] **Refactored into modular components** - CardManager, ArticleManager, SubscribersManager, MediaLibrary, SiteContentManager, ApplicationsManager
 
 ### User Features
 - [x] Card Recommendation Wizard
