@@ -120,6 +120,7 @@ Build a credit card comparison website similar to creditcards.com, featuring Ind
 - `newsletter` - Subscribers
 - `card_applications` - User applications
 - `comparisons` - Saved comparisons
+- `site_settings` - Site content settings (hero image, text, etc.)
 
 ## Admin Credentials
 - Email: admin@bankbuzz.com
