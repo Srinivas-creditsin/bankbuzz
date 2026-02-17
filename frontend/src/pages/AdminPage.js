@@ -129,7 +129,27 @@ const AdminPage = () => {
     fetchApplications();
     fetchSubscribers();
     fetchMediaFiles();
+    fetchSiteSettings();
   }, [user, loading, navigate]);
+
+  const fetchSiteSettings = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/site-settings`);
+      setSiteSettings(response.data);
+    } catch (error) {
+      console.error('Failed to load site settings', error);
+    }
+  };
+
+  const updateSiteSetting = async (key, value) => {
+    try {
+      await axios.put(`${API}/admin/site-settings`, { key, value });
+      setSiteSettings(prev => ({ ...prev, [key]: value }));
+      toast.success('Setting updated successfully');
+    } catch (error) {
+      toast.error('Failed to update setting');
+    }
+  };
 
   const fetchMediaFiles = async () => {
     try {
