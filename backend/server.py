@@ -556,8 +556,75 @@ async def update_application_status(app_id: str, status: str, admin: dict = Depe
         raise HTTPException(status_code=404, detail="Application not found")
     return {"message": "Status updated successfully"}
 
+# ==================== FILE UPLOAD ====================
+
+# Create uploads directory
+UPLOAD_DIR = Path("/app/uploads")
+UPLOAD_DIR.mkdir(exist_ok=True)
+
+@api_router.post("/upload")
+async def upload_file(file: UploadFile = File(...), admin: dict = Depends(get_admin_user)):
+    """Upload a file and return its URL"""
+    try:
+        # Generate unique filename
+        file_ext = Path(file.filename).suffix.lower()
+        allowed_extensions = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'}
+        
+        if file_ext not in allowed_extensions:
+            raise HTTPException(
+                status_code=400, 
+                detail=f"File type not allowed. Allowed: {', '.join(allowed_extensions)}"
+            )
+        
+        unique_filename = f"{uuid.uuid4()}{file_ext}"
+        file_path = UPLOAD_DIR / unique_filename
+        
+        # Save file
+        with open(file_path, "wb") as buffer:
+            content = await file.read()
+            buffer.write(content)
+        
+        # Return URL path that can be served
+        file_url = f"/uploads/{unique_filename}"
+        
+        return {
+            "url": file_url,
+            "filename": unique_filename,
+            "original_name": file.filename
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")
+
+@api_router.get("/uploads")
+async def list_uploads(admin: dict = Depends(get_admin_user)):
+    """List all uploaded files"""
+    files = []
+    for file_path in UPLOAD_DIR.iterdir():
+        if file_path.is_file():
+            files.append({
+                "filename": file_path.name,
+                "url": f"/uploads/{file_path.name}",
+                "size": file_path.stat().st_size
+            })
+    return files
+
+@api_router.delete("/uploads/{filename}")
+async def delete_upload(filename: str, admin: dict = Depends(get_admin_user)):
+    """Delete an uploaded file"""
+    file_path = UPLOAD_DIR / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    file_path.unlink()
+    return {"message": "File deleted successfully"}
+
 # Include router
 app.include_router(api_router)
+
+# Mount static files for uploads
+app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
 
 app.add_middleware(
     CORSMiddleware,
