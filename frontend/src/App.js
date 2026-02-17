@@ -199,12 +199,23 @@ const Footer = () => {
 // Home Page
 const HomePage = () => {
   const [featuredCards, setFeaturedCards] = useState([]);
+  const [siteSettings, setSiteSettings] = useState({});
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchFeaturedCards();
+    fetchSiteSettings();
   }, []);
+
+  const fetchSiteSettings = async () => {
+    try {
+      const response = await axios.get(`${API}/site-settings`);
+      setSiteSettings(response.data);
+    } catch (error) {
+      console.error('Failed to fetch site settings', error);
+    }
+  };
 
   const fetchFeaturedCards = async () => {
     try {
@@ -225,10 +236,10 @@ const HomePage = () => {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6" data-testid="hero-title">
-                Find Your Perfect Credit Card
+                {siteSettings.hero_title || 'Find Your Perfect Credit Card'}
               </h1>
               <p className="text-lg md:text-xl text-slate-300 mb-8">
-                Compare top credit cards in India. Get rewards, cashback, and exclusive benefits tailored to your lifestyle.
+                {siteSettings.hero_subtitle || 'Compare top credit cards in India. Get rewards, cashback, and exclusive benefits tailored to your lifestyle.'}
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <button 
@@ -249,7 +260,7 @@ const HomePage = () => {
             </div>
             <div className="hidden md:block">
               <img 
-                src="https://images.unsplash.com/photo-1715865171871-e02c0b656825?w=600&h=400&fit=crop&q=80" 
+                src={siteSettings.hero_image || 'https://images.unsplash.com/photo-1715865171871-e02c0b656825?w=600&h=400&fit=crop&q=80'} 
                 alt="Professional with credit card"
                 className="rounded-2xl shadow-2xl"
               />
