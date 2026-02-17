@@ -424,6 +424,15 @@ const AdminPage = () => {
           >
             Newsletter
           </button>
+          <button
+            onClick={() => setActiveTab('media')}
+            className={`px-6 py-2 rounded-full font-medium transition-colors ${
+              activeTab === 'media' ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'
+            }`}
+            data-testid="media-tab"
+          >
+            Media Library
+          </button>
         </div>
 
         {activeTab === 'overview' && stats && (
