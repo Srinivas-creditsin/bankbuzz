@@ -51,6 +51,7 @@ const AdminPage = () => {
   });
 
   useEffect(() => {
+    if (loading) return;
     if (!user || !user.is_admin) {
       navigate('/');
       toast.error('Admin access required');
@@ -61,7 +62,7 @@ const AdminPage = () => {
     fetchArticles();
     fetchApplications();
     fetchSubscribers();
-  }, [user, navigate]);
+  }, [user, loading, navigate]);
 
   const fetchSubscribers = async () => {
     try {
