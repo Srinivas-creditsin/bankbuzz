@@ -79,3 +79,7 @@ agenthub/agents/youtube/db
 # Mobile development
 android-sdk/ bankbuzz_complete_project.zip
 bankbuzz_complete_project.zip
+-e 
+# Environment files
+*.env
+*.env.*
