@@ -13,6 +13,8 @@ import MediaLibrary from '../components/admin/MediaLibrary';
 import SiteContentManager from '../components/admin/SiteContentManager';
 import ApplicationsManager from '../components/admin/ApplicationsManager';
 import AnalyticsDashboard from '../components/admin/AnalyticsDashboard';
+import ABTestingManager from '../components/admin/ABTestingManager';
+import DealsManager from '../components/admin/DealsManager';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
