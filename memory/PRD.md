@@ -1,0 +1,146 @@
+# BankBuzz.in - Credit Card Comparison Website
+
+## Original Problem Statement
+Build a credit card comparison website similar to creditcards.com, featuring Indian credit cards with comprehensive admin panel for content management.
+
+## User Personas
+- **End Users**: Looking to compare and apply for credit cards based on rewards, fees, and benefits
+- **Site Admin**: Managing credit cards, articles, applications, newsletter subscribers, and media assets
+
+## Core Requirements
+1. User authentication for saving favorites and comparisons
+2. Admin panel to manage credit cards, articles, and view applications
+3. Advanced search and filtering for credit cards
+4. Card Bazaar/marketplace with deals and bank offers
+5. Card Recommendation Wizard
+6. Newsletter subscription feature
+7. Application form for "Apply Now" flows
+8. Admin image/media management
+9. Legal pages (Privacy, Terms, Disclaimer)
+
+## Tech Stack
+- **Frontend**: React, React Router, Tailwind CSS, Shadcn UI
+- **Backend**: FastAPI, Python
+- **Database**: MongoDB
+- **Authentication**: JWT-based
+
+## Architecture
+```
+/app/
+├── backend/
+│   ├── server.py          # FastAPI app with all endpoints
+│   ├── requirements.txt
+│   └── tests/             # Pytest test files
+├── frontend/
+│   ├── src/
+│   │   ├── components/    # Reusable components
+│   │   ├── pages/         # Page components
+│   │   ├── App.js         # Main router
+│   │   └── AuthContext.js # Auth state management
+├── uploads/               # Uploaded media files
+└── memory/               # Project documentation
+```
+
+## Implemented Features (as of Dec 2025)
+
+### Core Application
+- [x] Full-stack project setup (React/FastAPI/MongoDB)
+- [x] User authentication (register/login with JWT)
+- [x] Credit card listing with filters (bank, type, fee, rating)
+- [x] Card detail pages with reviews
+- [x] Favorites system
+- [x] Card comparison tool
+- [x] Article/blog system
+
+### Admin Panel
+- [x] Dashboard with stats overview
+- [x] Credit Card CRUD (Create/Read/Update/Delete)
+- [x] Article CRUD
+- [x] Application management with status updates
+- [x] Newsletter subscriber management with list display
+- [x] Export subscribers as CSV
+- [x] **Image Upload Feature** - Upload images for cards/articles
+- [x] **Media Library** - View, copy URL, delete uploaded files
+
+### User Features
+- [x] Card Recommendation Wizard
+- [x] Hot Deals page
+- [x] Bank Offers page
+- [x] Application Tracker
+- [x] Newsletter subscription form
+
+### Legal & Marketing
+- [x] Privacy Policy page
+- [x] Terms of Service page  
+- [x] Disclaimer page
+
+## API Endpoints
+
+### Public
+- `GET /api/cards` - List cards with filters
+- `GET /api/cards/{id}` - Get card details
+- `GET /api/articles` - List articles
+- `GET /api/articles/{slug}` - Get article
+- `POST /api/newsletter/subscribe` - Subscribe to newsletter
+- `POST /api/applications` - Submit card application
+
+### Authenticated
+- `POST /api/favorites/{card_id}` - Add favorite
+- `DELETE /api/favorites/{card_id}` - Remove favorite
+- `GET /api/favorites` - List favorites
+- `POST /api/reviews` - Add review
+- `POST /api/comparisons` - Save comparison
+
+### Admin Only
+- `GET /api/admin/stats` - Dashboard stats
+- `GET /api/admin/newsletter` - List subscribers
+- `GET /api/admin/applications` - List applications
+- `PUT /api/admin/applications/{id}/status` - Update status
+- `POST /api/upload` - Upload image file
+- `GET /api/uploads` - List uploaded files
+- `DELETE /api/uploads/{filename}` - Delete file
+- `POST /api/cards` - Create card
+- `PUT /api/cards/{id}` - Update card
+- `DELETE /api/cards/{id}` - Delete card
+- `POST /api/articles` - Create article
+- `PUT /api/articles/{id}` - Update article
+- `DELETE /api/articles/{id}` - Delete article
+
+## Database Collections
+- `users` - User accounts
+- `credit_cards` - Card data
+- `reviews` - User reviews
+- `articles` - Blog articles
+- `newsletter` - Subscribers
+- `card_applications` - User applications
+- `comparisons` - Saved comparisons
+
+## Admin Credentials
+- Email: admin@bankbuzz.com
+- Password: admin123
+
+## Known Limitations
+- "Apply Now" stores applications locally (not connected to real bank APIs)
+- Images stored on local filesystem (not CDN)
+
+## Backlog / Future Tasks
+
+### P1 - High Priority
+- [ ] Real-time deal expiry synchronization
+- [ ] Push notifications for deals
+- [ ] Seasonal deal categories
+
+### P2 - Medium Priority
+- [ ] AI-powered credit score checker
+- [ ] Personalized comparison reports
+- [ ] Email integration for bulk newsletters
+
+### P3 - Nice to Have
+- [ ] Social sharing for cards
+- [ ] User activity analytics
+- [ ] A/B testing for card recommendations
+
+## Refactoring Tasks
+- [ ] Split AdminPage.js into smaller components (CardManager, ArticleManager, etc.)
+- [ ] Extract Header/Footer from App.js to separate files
+- [ ] Add proper error boundaries
